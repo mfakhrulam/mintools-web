@@ -15,7 +15,7 @@ const LOGO_SMALL =
   'logo--small px-[10px] pt-[6px] pb-[5px] shadow-[3px_3px_0_var(--color-accent-magenta)] [transform:rotate(-1.2deg)] hover:shadow-[5px_5px_0_var(--color-accent-magenta)] hover:[transform:rotate(-1.2deg)_translate(-1px,-1px)]';
 
 /** Wordmark mintools: tempelan kuning miring dengan titik magenta. */
-export function Logo({ href = '/', size = 'default', tagline = 'Toolbox freelance' }: LogoProps) {
+export function Logo({ href = '/', size = 'default', tagline = 'Toolbox rapi' }: LogoProps) {
   const small = size === 'small';
   const className = cn(LOGO_BASE, small && LOGO_SMALL);
   const content = (
