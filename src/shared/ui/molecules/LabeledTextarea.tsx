@@ -1,4 +1,7 @@
 import type { ReactNode, TextareaHTMLAttributes } from 'react';
+import { cn } from '@/shared/lib/utils';
+import { Field, FieldLabel } from '@/shared/ui/shadcn/field';
+import { Textarea } from '@/shared/ui/shadcn/textarea';
 
 export interface LabeledTextareaProps
   extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id' | 'className'> {
@@ -8,6 +11,10 @@ export interface LabeledTextareaProps
   fieldClassName?: string;
 }
 
+/**
+ * Molekul Label + Textarea. Komposisi shadcn/ui: Field + FieldLabel +
+ * Textarea yang sudah di-theme museum-zine.
+ */
 export function LabeledTextarea({
   id,
   label,
@@ -17,17 +24,17 @@ export function LabeledTextarea({
   ...textareaProps
 }: LabeledTextareaProps) {
   return (
-    <div className={['field', fieldClassName].filter(Boolean).join(' ')}>
-      <label htmlFor={id}>
+    <Field className={cn('field min-w-0 gap-1.5', fieldClassName)}>
+      <FieldLabel htmlFor={id} className="gap-1">
         {label}
         {optional ? (
           <>
             {' '}
-            <span className="optional">(opsional)</span>
+            <span className="text-[.92em] font-medium text-zine-ink-subtle">(opsional)</span>
           </>
         ) : null}
-      </label>
-      <textarea id={id} rows={rows} {...textareaProps} />
-    </div>
+      </FieldLabel>
+      <Textarea id={id} rows={rows} {...textareaProps} />
+    </Field>
   );
 }

@@ -5,7 +5,9 @@ import {
   type InvoiceState,
   type InvoiceTotals,
 } from '@/entities/invoice';
-import { LabeledInput, NumberField, ToggleChip } from '@/shared/ui/molecules';
+import { LabeledInput, NumberField } from '@/shared/ui/molecules';
+import { FieldGroup } from '@/shared/ui/shadcn/field';
+import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/shadcn/toggle-group';
 import type { InvoiceEditorActions } from '../model';
 
 const TAX_PRESETS = [
@@ -21,6 +23,10 @@ export interface TaxSectionProps {
 
 /** Domain organism: pilihan cepat pajak, diskon, dan ringkasan angka. */
 export function TaxSection({ invoice, totals, actions }: TaxSectionProps) {
+  const activePreset = TAX_PRESETS.find(
+    (preset) => Math.abs(toNumber(invoice.taxRate, 0) - preset.rate) < 0.0001,
+  );
+
   return (
     <section className="form-card" aria-labelledby="card-tax-title">
       <h3 className="form-card__title" id="card-tax-title">
@@ -29,19 +35,29 @@ export function TaxSection({ invoice, totals, actions }: TaxSectionProps) {
         </span>
         Diskon &amp; pajak
       </h3>
-      <div className="quick-chips" role="group" aria-label="Pilihan cepat tarif pajak">
-        <span className="quick-chips__label">Pilihan cepat</span>
-        {TAX_PRESETS.map((preset) => (
-          <ToggleChip
-            key={preset.rate}
-            pressed={Math.abs(toNumber(invoice.taxRate, 0) - preset.rate) < 0.0001}
-            onClick={() => actions.applyTaxPreset(preset.rate)}
-          >
-            {preset.label}
-          </ToggleChip>
-        ))}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <span className="mr-0.5 font-mono text-[.6rem] leading-normal font-semibold tracking-[.05em] text-zine-ink-muted uppercase">
+          Pilihan cepat
+        </span>
+        <ToggleGroup
+          aria-label="Pilihan cepat tarif pajak"
+          className="flex-wrap"
+          value={activePreset ? [String(activePreset.rate)] : []}
+          onValueChange={(groupValue) => {
+            const next = groupValue[0];
+            if (next === undefined) return;
+            const preset = TAX_PRESETS.find((item) => String(item.rate) === next);
+            if (preset) actions.applyTaxPreset(preset.rate);
+          }}
+        >
+          {TAX_PRESETS.map((preset) => (
+            <ToggleGroupItem key={preset.rate} value={String(preset.rate)}>
+              {preset.label}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </div>
-      <div className="field-grid field-grid--tax">
+      <FieldGroup className="field-grid field-grid--tax">
         <LabeledInput
           id="tax-label"
           label="Label pajak"
@@ -66,7 +82,7 @@ export function TaxSection({ invoice, totals, actions }: TaxSectionProps) {
           value={invoice.discount}
           onValueChange={(value) => actions.setField('discount', value)}
         />
-      </div>
+      </FieldGroup>
       <p className="field-note">
         Diskon dikurangkan dulu, baru pajak dihitung dari sisa subtotal. Tarif PPN 11% hanya
         contoh—sesuaikan dengan status usaha dan ketentuan pajak yang berlaku.

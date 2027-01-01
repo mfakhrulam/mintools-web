@@ -1,6 +1,7 @@
 import type { InvoiceState, InvoiceTotals } from '@/entities/invoice';
 import { Button, Icon } from '@/shared/ui/atoms';
 import { LabeledInput, LabeledTextarea } from '@/shared/ui/molecules';
+import { FieldGroup } from '@/shared/ui/shadcn/field';
 import type { InvoiceEditorActions } from '../model';
 import { ItemsSection } from './ItemsSection';
 import { PaymentSection } from './PaymentSection';
@@ -25,7 +26,7 @@ export function InvoiceForm({ invoice, totals, actions }: InvoiceFormProps) {
           </span>
           Info invoice
         </h3>
-        <div className="field-grid field-grid--invoice">
+        <FieldGroup className="field-grid field-grid--invoice">
           <LabeledInput
             id="invoice-number"
             label="Nomor invoice"
@@ -51,7 +52,7 @@ export function InvoiceForm({ invoice, totals, actions }: InvoiceFormProps) {
             value={info.dueDate}
             onChange={(event) => actions.setField('invoice.dueDate', event.target.value)}
           />
-        </div>
+        </FieldGroup>
         <p className="field-note">
           Jatuh tempo ikut bergeser +14 hari dari tanggal terbit selama belum kamu ubah manual.
         </p>
@@ -64,7 +65,7 @@ export function InvoiceForm({ invoice, totals, actions }: InvoiceFormProps) {
           </span>
           Dari kamu
         </h3>
-        <div className="field-grid">
+        <FieldGroup className="field-grid">
           <LabeledInput
             id="from-name"
             label="Nama atau nama usaha"
@@ -107,7 +108,7 @@ export function InvoiceForm({ invoice, totals, actions }: InvoiceFormProps) {
             value={from.address}
             onChange={(event) => actions.setField('from.address', event.target.value)}
           />
-        </div>
+        </FieldGroup>
       </section>
 
       <section className="form-card" aria-labelledby="card-to-title">
@@ -117,7 +118,7 @@ export function InvoiceForm({ invoice, totals, actions }: InvoiceFormProps) {
           </span>
           Ditagihkan ke
         </h3>
-        <div className="field-grid">
+        <FieldGroup className="field-grid">
           <LabeledInput
             id="to-name"
             label="Nama klien atau perusahaan"
@@ -152,7 +153,7 @@ export function InvoiceForm({ invoice, totals, actions }: InvoiceFormProps) {
             value={to.address}
             onChange={(event) => actions.setField('to.address', event.target.value)}
           />
-        </div>
+        </FieldGroup>
       </section>
 
       <ItemsSection invoice={invoice} actions={actions} />

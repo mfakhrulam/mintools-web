@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import { cn } from '@/shared/lib/utils';
+import { Button as ShadcnButton, buttonVariants } from '@/shared/ui/shadcn/button';
 
 export type ButtonVariant =
   | 'primary'
@@ -8,7 +10,8 @@ export type ButtonVariant =
   | 'magenta'
   | 'ghost'
   | 'outline'
-  | 'dashed';
+  | 'dashed'
+  | 'onDark';
 export type ButtonSize = 'small' | 'medium' | 'large';
 
 interface ButtonStyleOptions {
@@ -18,22 +21,24 @@ interface ButtonStyleOptions {
   className?: string;
 }
 
-/** Kelas tombol museum-zine; dipakai Button & ButtonLink. */
+/**
+ * Kelas tombol museum-zine; dipakai Button & ButtonLink.
+ * Gaya berasal dari `buttonVariants` shadcn/ui yang di-theme ulang. Hook
+ * `btn--<variant|size>` dipertahankan untuk aturan kontekstual fitur.
+ */
 export function buttonClassName({
   variant = 'primary',
   size = 'medium',
   fullWidth = false,
   className,
 }: ButtonStyleOptions = {}): string {
-  return [
-    'btn',
+  return cn(
+    buttonVariants({ variant, size }),
     `btn--${variant}`,
-    size !== 'medium' ? `btn--${size}` : null,
-    fullWidth ? 'btn--full' : null,
+    `btn--${size}`,
+    fullWidth && 'btn--full w-full',
     className,
-  ]
-    .filter(Boolean)
-    .join(' ');
+  );
 }
 
 interface CommonButtonProps extends ButtonStyleOptions {
@@ -44,7 +49,8 @@ export type ButtonProps = CommonButtonProps &
   Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'children'>;
 
 /**
- * Atom tombol native. Default type="button" agar tidak tak sengaja submit.
+ * Atom tombol native (membungkus Button shadcn/ui berbasis Base UI).
+ * Default type="button" agar tidak tak sengaja submit.
  * Murni presentasional: tidak fetch, tidak navigasi, tidak analytics.
  */
 export function Button({
@@ -57,13 +63,15 @@ export function Button({
   ...rest
 }: ButtonProps) {
   return (
-    <button
+    <ShadcnButton
       type={type}
+      variant={variant}
+      size={size}
       className={buttonClassName({ variant, size, fullWidth, className })}
       {...rest}
     >
       {children}
-    </button>
+    </ShadcnButton>
   );
 }
 
@@ -72,7 +80,10 @@ export type ButtonLinkProps = CommonButtonProps &
     href: string;
   };
 
-/** Varian tautan dari atom yang sama; memakai next/link untuk navigasi client. */
+/**
+ * Varian tautan dari atom yang sama; memakai next/link untuk navigasi client.
+ * Base UI `render` mengganti elemen <button> dengan <Link> tanpa membungkus.
+ */
 export function ButtonLink({
   variant = 'primary',
   size = 'medium',
@@ -83,8 +94,13 @@ export function ButtonLink({
   ...rest
 }: ButtonLinkProps) {
   return (
-    <Link href={href} className={buttonClassName({ variant, size, fullWidth, className })} {...rest}>
+    <ShadcnButton
+      variant={variant}
+      size={size}
+      className={buttonClassName({ variant, size, fullWidth, className })}
+      render={<Link href={href} {...rest} />}
+    >
       {children}
-    </Link>
+    </ShadcnButton>
   );
 }

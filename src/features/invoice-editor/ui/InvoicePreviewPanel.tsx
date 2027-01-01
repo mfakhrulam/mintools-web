@@ -37,10 +37,10 @@ export function InvoicePreviewPanel({ invoice, saveStatus, actions }: InvoicePre
           <span>{SAVE_LABEL[saveStatus]}</span>
         </span>
         <div className="preview-toolbar__actions">
-          <Button variant="ghost" size="small" onClick={actions.loadSample}>
+          <Button variant="onDark" size="small" onClick={actions.loadSample}>
             Muat contoh
           </Button>
-          <Button variant="ghost" size="small" onClick={actions.startNew}>
+          <Button variant="onDark" size="small" onClick={actions.startNew}>
             Mulai baru
           </Button>
           <Button variant="primary" onClick={actions.downloadPdf}>

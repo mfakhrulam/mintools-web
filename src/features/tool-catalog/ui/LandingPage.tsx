@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Badge, ButtonLink, Eyebrow, Icon } from '@/shared/ui/atoms';
+import { Badge, ButtonLink, Eyebrow, Icon, TapeLabel } from '@/shared/ui/atoms';
 import { CATALOG_TOOLS } from '../model/tools';
 
 const FAQ_ITEMS: readonly { question: string; answer: ReactNode }[] = [
@@ -143,9 +143,9 @@ export function LandingPage() {
                 Buka Fakturin Invoice
                 <Icon name="arrow-right" />
               </ButtonLink>
-              <a className="btn btn--ghost btn--large" href="#alat">
+              <ButtonLink href="#alat" variant="ghost" size="large">
                 Lihat koleksi alat
-              </a>
+              </ButtonLink>
             </div>
             <ul className="hero__checks" role="list">
               <li>
@@ -263,7 +263,7 @@ export function LandingPage() {
       <section className="chapter chapter--green" id="alat">
         <div className="container">
           <header className="chapter__header">
-            <p className="tape-label">Bab 01 · Koleksi alat</p>
+            <TapeLabel>Bab 01 · Koleksi alat</TapeLabel>
             <h2 className="chapter__title">
               Satu toolbox.
               <br />
@@ -331,7 +331,7 @@ export function LandingPage() {
       <section className="chapter chapter--blue" id="cara-kerja">
         <div className="container">
           <header className="chapter__header">
-            <p className="tape-label">Bab 02 · Cara kerja</p>
+            <TapeLabel>Bab 02 · Cara kerja</TapeLabel>
             <h2 className="chapter__title">
               Tiga langkah.
               <br />
@@ -401,7 +401,7 @@ export function LandingPage() {
       <section className="chapter chapter--magenta" id="prinsip">
         <div className="container">
           <header className="chapter__header">
-            <p className="tape-label">Bab 03 · Prinsip</p>
+            <TapeLabel>Bab 03 · Prinsip</TapeLabel>
             <h2 className="chapter__title">
               Kecil, cepat,
               <br />
@@ -441,7 +441,7 @@ export function LandingPage() {
       <section className="chapter chapter--orange" id="faq">
         <div className="container faq-layout">
           <div className="faq-intro">
-            <p className="tape-label">Bab 04 · FAQ</p>
+            <TapeLabel>Bab 04 · FAQ</TapeLabel>
             <h2 className="chapter__title">Pertanyaan yang sering muncul.</h2>
             <p className="chapter__script">masih penasaran?</p>
             <p className="chapter__lead">

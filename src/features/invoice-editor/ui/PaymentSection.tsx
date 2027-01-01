@@ -1,5 +1,6 @@
 import type { InvoiceState } from '@/entities/invoice';
 import { LabeledInput, LabeledTextarea } from '@/shared/ui/molecules';
+import { FieldGroup } from '@/shared/ui/shadcn/field';
 import type { InvoiceEditorActions } from '../model';
 
 export interface PaymentSectionProps {
@@ -16,7 +17,7 @@ export function PaymentSection({ invoice, actions }: PaymentSectionProps) {
         </span>
         Pembayaran &amp; catatan
       </h3>
-      <div className="field-grid field-grid--payment">
+      <FieldGroup className="field-grid field-grid--payment">
         <LabeledInput
           id="pay-bank"
           label="Bank / e-wallet"
@@ -56,7 +57,7 @@ export function PaymentSection({ invoice, actions }: PaymentSectionProps) {
           value={invoice.notes}
           onChange={(event) => actions.setField('notes', event.target.value)}
         />
-      </div>
+      </FieldGroup>
     </section>
   );
 }

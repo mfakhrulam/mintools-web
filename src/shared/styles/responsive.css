@@ -6,8 +6,6 @@
   .hero-exhibit { padding: 24px 18px 20px; }
   .hero-paper { padding: 18px 15px 14px; }
   .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .site-nav { gap: 2px; }
-  .nav-link { padding: 7px 8px; font-size: .7rem; }
   .tool-layout { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .tool-intro { align-items: flex-start; }
   .tool-intro__side { max-width: 560px; }
@@ -36,13 +34,6 @@
 }
 
 @media (max-width: 900px) {
-  .site-header__inner { min-height: 70px; padding-block: 10px; gap: 12px; }
-  .site-nav { display: none; }
-  .site-header__actions { margin-left: auto; }
-  .logo { padding: 6px 11px 5px; box-shadow: 3px 3px 0 var(--color-ink); }
-  .logo__word { font-size: 1.14rem; }
-  .logo__tag { margin-top: 3px; font-size: .43rem; letter-spacing: .12em; }
-
   .chapter { padding: 66px 0 74px; }
   .chapter__header { margin-bottom: 32px; }
   .feature-exhibit { grid-template-columns: minmax(0, 1fr); }
@@ -63,11 +54,9 @@
   }
   .mobile-actions .btn { flex: 1; padding: 12px 12px; font-size: .74rem; }
   .page-app { padding-bottom: 92px; }
-  .toast { bottom: 98px; }
 }
 
 @media (max-width: 860px) {
-  .ticker__extra { display: none; }
   .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .feature-exhibit { gap: 22px; padding: 24px 20px; }
 }
@@ -82,13 +71,10 @@
   .form-actions .btn--large { display: none; }
 
   .steps { grid-template-columns: minmax(0, 1fr); }
-  .site-footer__grid { grid-template-columns: 1.3fr .7fr .7fr; gap: 28px; }
 }
 
 @media (max-width: 640px) {
   .container { padding-inline: 18px; }
-  .ticker { padding: 10px 0 17px; font-size: .58rem; letter-spacing: .05em; }
-  .ticker__inner { gap: 3px 8px; }
   .hero { padding: 34px 0 40px; }
   .hero__eyebrow { margin-bottom: 18px; font-size: .6rem; }
   .hero__big { font-size: clamp(2.55rem, 12.2vw, 3.5rem); }
@@ -132,11 +118,6 @@
   .chapter__title { font-size: clamp(2.4rem, 11vw, 3.2rem); }
   .chapter__script { margin: 13px 0 12px; font-size: clamp(1.38rem, 6.4vw, 1.8rem); }
   .chapter__lead { font-size: .96rem; }
-  .tape-label { margin-bottom: 24px; padding: 6px 11px; font-size: .58rem; }
-  .tape-label::before, .tape-label::after { width: 28px; height: 10px; top: -8px; }
-  .tape-label::before { left: -10px; }
-  .tape-label::after { right: -10px; }
-
   .steps { gap: 16px; }
   .step-card { padding: 18px 16px 20px; box-shadow: 5px 5px 0 var(--color-ink); }
   .step-card__num { font-size: 2.1rem; }
@@ -178,15 +159,6 @@
   .cta-band h2 { font-size: clamp(2.1rem, 10.5vw, 2.9rem); }
   .cta-band .script { margin: 15px 0 24px; font-size: 1.28rem; }
   .cta-band .btn { width: 100%; }
-
-  .site-footer { margin-top: 40px; padding: 42px 0 22px; }
-  .site-footer__grid { grid-template-columns: 1fr 1fr; gap: 26px; }
-  .site-footer__brand { grid-column: 1 / -1; }
-  .site-footer__bottom { margin-top: 30px; flex-direction: column; gap: 4px; font-size: .58rem; }
-  .site-footer--compact { margin-top: 36px; padding: 22px 0; }
-  .site-footer--compact .site-footer__inner { align-items: flex-start; flex-direction: column; gap: 12px; }
-  .site-footer--compact p { font-size: .58rem; }
-
 
   /* app mobile */
   .tool-shell { padding-top: 28px; padding-bottom: 44px; }
@@ -258,9 +230,6 @@
 }
 
 @media (max-width: 400px) {
-  .ticker { font-size: .54rem; }
-  .logo__word { font-size: 1.04rem; }
-  .logo { padding: 5px 9px 4px; }
   .site-header__actions .btn { padding: 8px 10px; font-size: .62rem; }
   .hero__big { font-size: 2.45rem; }
   .hero__script { font-size: 1.6rem; }

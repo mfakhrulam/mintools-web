@@ -18,6 +18,9 @@ const boundariesConfig = {
       node: { extensions: ['.js', '.jsx', '.ts', '.tsx'] },
     },
     'boundaries/elements': [
+      // Primitive shadcn/ui hasil generate (Base UI + Tailwind). Domain-agnostic,
+      // hanya boleh memakai sesama shadcn dan shared/lib|api.
+      { type: 'shadcn', pattern: 'src/shared/ui/shadcn', partialMatch: false },
       { type: 'atom', pattern: 'src/shared/ui/atoms', partialMatch: false },
       { type: 'molecule', pattern: 'src/shared/ui/molecules', partialMatch: false },
       { type: 'organism', pattern: 'src/shared/ui/organisms', partialMatch: false },
@@ -48,27 +51,33 @@ const boundariesConfig = {
           // shared/lib & shared/api boleh saling memakai.
           { from: { element: { type: 'shared' } }, allow: { to: { element: { type: 'shared' } } } },
 
-          // Atom hanya boleh memakai shared (tanpa domain, tanpa komponen lain).
+          // Komponen shadcn hanya boleh memakai sesama shadcn + shared.
+          {
+            from: { element: { type: 'shadcn' } },
+            allow: { to: { element: { types: ['shadcn', 'shared'] } } },
+          },
+
+          // Atom hanya boleh memakai shadcn + shared (tanpa domain).
           {
             from: { element: { type: 'atom' } },
-            allow: { to: { element: { type: 'shared' } } },
+            allow: { to: { element: { types: ['shadcn', 'shared'] } } },
           },
-          // Molekul = atom + shared.
+          // Molekul = atom + shadcn + shared.
           {
             from: { element: { type: 'molecule' } },
-            allow: { to: { element: { types: ['atom', 'shared'] } } },
+            allow: { to: { element: { types: ['atom', 'shadcn', 'shared'] } } },
           },
-          // Organism generik = atom + molekul + shared.
+          // Organism generik = atom + molekul + shadcn + shared.
           {
             from: { element: { type: 'organism' } },
-            allow: { to: { element: { types: ['atom', 'molecule', 'shared'] } } },
+            allow: { to: { element: { types: ['atom', 'molecule', 'shadcn', 'shared'] } } },
           },
 
           // Entity = shared UI/lib + entity lain hanya lewat public entry (index.ts).
           {
             from: { element: { type: 'entity' } },
             allow: {
-              to: { element: { types: ['atom', 'molecule', 'organism', 'shared'] } },
+              to: { element: { types: ['atom', 'molecule', 'organism', 'shadcn', 'shared'] } },
             },
           },
           {
@@ -87,7 +96,7 @@ const boundariesConfig = {
           {
             from: { element: { type: 'feature' } },
             allow: {
-              to: { element: { types: ['atom', 'molecule', 'organism', 'shared'] } },
+              to: { element: { types: ['atom', 'molecule', 'organism', 'shadcn', 'shared'] } },
             },
           },
           {
@@ -110,7 +119,7 @@ const boundariesConfig = {
           {
             from: { element: { type: 'route' } },
             allow: {
-              to: { element: { types: ['app', 'atom', 'molecule', 'organism', 'shared'] } },
+              to: { element: { types: ['app', 'atom', 'molecule', 'organism', 'shadcn', 'shared'] } },
             },
           },
           {
@@ -126,7 +135,7 @@ const boundariesConfig = {
           {
             from: { element: { type: 'app' } },
             allow: {
-              to: { element: { types: ['app', 'atom', 'molecule', 'organism', 'shared'] } },
+              to: { element: { types: ['app', 'atom', 'molecule', 'organism', 'shadcn', 'shared'] } },
             },
           },
           {

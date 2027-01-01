@@ -1,0 +1,83 @@
+/*
+ * CSS global utama — Tailwind CSS v4 + shadcn/ui (base-nova, Base UI).
+ * Satu-satunya file yang memuat `@import "tailwindcss";`; diimpor paling awal
+ * oleh src/app/styles/load-styles.ts.
+ *
+ * Sumber nilai tetap token museum-zine 3 tier (primitives → semantic →
+ * components). Blok `@theme inline` hanya MEMETAKAN peran semantic shadcn/
+ * Tailwind ke token tier 2/3 yang sudah ada, sehingga tidak ada palet kedua.
+ * Nama variabel tema memakai prefiks `zine-` agar tidak bertabrakan dengan
+ * nama token semantic (`--color-ink`, `--color-accent-yellow`, dst.).
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Aplikasi ini tema terang museum-zine; varian dark bawaan tidak diaktifkan. */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* ---- peran shadcn/ui → token semantic museum-zine ---- */
+  --color-background: var(--color-surface);
+  --color-foreground: var(--color-ink);
+  --color-card: var(--color-paper);
+  --color-card-foreground: var(--color-ink);
+  --color-popover: var(--color-ink);
+  --color-popover-foreground: var(--color-surface);
+  --color-primary: var(--color-accent-yellow);
+  --color-primary-foreground: var(--color-ink);
+  --color-secondary: var(--color-surface-sunken);
+  --color-secondary-foreground: var(--color-ink);
+  --color-muted: var(--color-surface-sunken);
+  --color-muted-foreground: var(--color-ink-muted);
+  --color-accent: var(--color-accent-yellow);
+  --color-accent-foreground: var(--color-ink);
+  --color-destructive: var(--color-accent-magenta);
+  --color-destructive-foreground: var(--color-paper);
+  --color-border: var(--color-rule);
+  --color-input: var(--color-ink);
+  --color-ring: var(--color-focus-ring);
+
+  /* ---- peran khas museum-zine (tetap menunjuk token semantic) ---- */
+  --color-zine-cream: var(--color-surface);
+  --color-zine-cream-deep: var(--color-surface-sunken);
+  --color-zine-paper: var(--color-paper);
+  --color-zine-ink: var(--color-ink);
+  --color-zine-ink-soft: var(--color-ink-soft);
+  --color-zine-ink-muted: var(--color-ink-muted);
+  --color-zine-ink-subtle: var(--color-ink-subtle);
+  --color-zine-ink-placeholder: var(--color-ink-placeholder);
+  --color-zine-ink-faint: var(--color-ink-faint);
+  --color-zine-yellow: var(--color-accent-yellow);
+  --color-zine-yellow-hover: var(--color-accent-yellow-hover);
+  --color-zine-blue: var(--color-accent-blue);
+  --color-zine-green: var(--color-accent-green);
+  --color-zine-green-deep: var(--color-accent-green-deep);
+  --color-zine-magenta: var(--color-accent-magenta);
+  --color-zine-magenta-hover: var(--color-accent-magenta-hover);
+  --color-zine-orange: var(--color-accent-orange);
+  --color-zine-on-dark-muted: var(--color-on-dark-muted);
+  --color-zine-on-dark-soft: var(--color-on-dark-soft);
+  --color-zine-on-dark-subtle: var(--color-on-dark-subtle);
+  --color-zine-on-dark-faint: var(--color-on-dark-faint);
+  --color-zine-rule-soft: var(--color-rule-soft);
+  --color-zine-rule-strong: var(--color-rule-strong);
+  --color-zine-field-cream: var(--color-field-bg-hover);
+  --color-zine-field-pink: var(--color-field-invalid-bg);
+  --color-zine-doc-billto: var(--color-doc-billto);
+
+  /* ---- tipografi: next/font/local → token primitif → utilitas ---- */
+  --font-sans: var(--font-primitive-body);
+  --font-mono: var(--font-primitive-mono);
+  --font-heading: var(--font-primitive-display);
+  --font-hand: var(--font-primitive-script);
+
+  /* ---- radius: gaya museum-zine = sudut tegas ---- */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
+}

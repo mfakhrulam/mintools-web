@@ -2,7 +2,7 @@
 
 Frontend **mintools** — toolbox rapi untuk freelancer Indonesia. Alat pertama yang sudah live: **Fakturin Invoice**, generator invoice A4 yang berjalan penuh di browser (tamu, tanpa akun, localStorage).
 
-Stack: **Next.js 16.5.3 (App Router) + React 19.3.1 + TypeScript 5.9 strict + TanStack Query 5.109**. Tanpa UI kit; desain museum-zine diambil dari prototipe `fakturin` dan dipecah menjadi token + CSS per lapisan.
+Stack: **Next.js 16.5.3 (App Router) + React 19.3.1 + TypeScript 5.9 strict + TanStack Query 5.109 + Tailwind CSS v4.3.5 + shadcn/ui 4.24.1 (base-nova, Base UI)**. Desain museum-zine diambil dari prototipe `fakturin`: token 3 tier tetap sumber nilai, dipetakan ke utilitas Tailwind lewat `@theme inline`, sedangkan komponen generik memakai komponen shadcn/ui yang di-theme ulang.
 
 > Status backend: **belum tersambung**. Semua fitur inti Fakturin berjalan tanpa `mintools-api` dan tanpa request eksternal. Lapisan API + QueryClientProvider sudah disiapkan untuk server state nanti.
 
@@ -29,7 +29,7 @@ Opsional, smoke test browser terhadap server yang sedang berjalan:
 npm run smoke        # default menembak http://127.0.0.1:4310, butuh Microsoft Edge
 ```
 
-Catatan instalasi di sandbox: cache npm bawaan tidak writable, jadi instalasi diverifikasi memakai cache lokal workspace (`npm install --cache <workspace>/.npm-cache`). Hasilnya sukses (389 paket). TypeScript dipilih 5.9.3 karena `eslint-config-next@16.5.3` mensyaratkan `typescript <6.1`; ESLint 9.39.5 dipakai sesuai peer range tersebut.
+Catatan instalasi di sandbox: cache npm bawaan tidak writable, jadi instalasi diverifikasi memakai cache lokal workspace (`npm install --cache <workspace>/.cache/npm-cache`). TypeScript dipilih 5.9.3 karena `eslint-config-next@16.5.3` mensyaratkan `typescript <6.1`; ESLint 9.39.5 dipakai sesuai peer range tersebut. CLI `shadcn init` di sandbox ini gagal saat memanggil `npm install` dari dalam prosesnya (`spawn EPERM`); `components.json` tetap ditulis CLI, lalu dependency-nya dipasang manual dengan `npm install cn class-variance-authority tw-animate-css @base-ui/react lucide-react` dan `npm install -D shadcn@latest`.
 
 ### Scripts
 
@@ -45,7 +45,7 @@ Catatan instalasi di sandbox: cache npm bawaan tidak writable, jadi instalasi di
 | `npm run smoke` | Smoke test browser end-to-end opsional (`scripts/smoke.mjs`, Playwright Core + Edge) |
 | `npm run check` | `lint` → `typecheck` → `test` |
 
-Variabel lingkungan untuk `smoke`: `SMOKE_BASE_URL` (default `http://127.0.0.1:4310`), `SMOKE_OUT_DIR` (default `test-output`), `SMOKE_BROWSER_CHANNEL` (default `msedge`), atau `SMOKE_CDP_URL` untuk menempel ke Edge/Chrome yang sudah berjalan via CDP (dipakai di sandbox ini karena Node dilarang `spawn` browser). Di sandbox Windows, menjalankan Edge headless butuh akses proses yang tidak tersedia di sandbox workspace.
+Variabel lingkungan untuk `smoke`: `SMOKE_BASE_URL` (default `http://127.0.0.1:4310`), `SMOKE_OUT_DIR` (default `test-output`), `SMOKE_BROWSER_CHANNEL` (default `msedge`), atau `SMOKE_CDP_URL` untuk menempel ke Edge/Chrome yang sudah berjalan via CDP. Di sandbox Windows, menjalankan Edge headless butuh akses proses yang tidak tersedia di sandbox workspace.
 
 ## Halaman & fitur
 
@@ -56,57 +56,117 @@ Variabel lingkungan untuk `smoke`: `SMOKE_BASE_URL` (default `http://127.0.0.1:4
   - Tanggal terbit menggeser jatuh tempo **+14 hari** selama jatuh tempo belum diubah manual; nomor invoice kosong diisi ulang saat blur; label pajak kosong kembali ke `PPN`.
   - **Pratinjau A4 live** (`InvoiceDocument` entity-aware) yang ikut berubah setiap ketikan.
   - **Draf localStorage otomatis** (debounce 350 ms, flush saat tab disembunyikan/ditutup). Kunjungan pertama menampilkan data contoh; data contoh tidak ditulis ke storage sampai ada perubahan. Status penyimpanan tampil di toolbar (`Tersimpan otomatis…` / `Menyimpan…` / `Penyimpanan browser tidak tersedia`).
-  - **Mulai baru**: nomor invoice naik berurutan (`INV-2026-0009` → `INV-2026-0010`), kecuali sebelumnya masih contoh → mulai dari `INV-<tahun>-0001`. Bisa **Urungkan** dari toast (8 detik). **Muat contoh** memuat ulang data contoh dan juga bisa di-undo. Perubahan lain membatalkan undo. *(Muat contoh adalah tambahan kecil di luar prototipe agar data contoh bisa dipanggil lagi.)*
+  - **Mulai baru**: nomor invoice naik berurutan (`INV-2026-0009` → `INV-2026-0010`), kecuali sebelumnya masih contoh → mulai dari `INV-<tahun>-0001`. Bisa **Urungkan** dari toast (8 detik, sekarang Base UI Toast lewat shadcn). **Muat contoh** memuat ulang data contoh dan juga bisa di-undo. Perubahan lain membatalkan undo. *(Muat contoh adalah tambahan kecil di luar prototipe agar data contoh bisa dipanggil lagi.)*
   - **Unduh PDF** = `window.print()`; judul dokumen sementara diubah menjadi `<nomor> - <klien>` agar nama berkas PDF rapi, lalu dikembalikan setelah `afterprint`. CSS cetak memakai `@page { size: A4; margin: 14mm 14mm 16mm }` dan menyembunyikan semua shell/form; hanya dokumen invoice yang tercetak.
   - Bottom action bar khusus mobile (≤900 px): "Lihat pratinjau" + "Unduh PDF".
 - **`/privasi` — Kebijakan Privasi.** 8 bagian, disesuaikan dengan fakta teknis sekarang: lokal-first, kunci `fakturin.invoice.draft.v2` + migrasi `fakturin.invoice.v1`, belum ada akun/login/daftar minat/sinkronisasi, tanpa cookie pelacak, tanpa hotlink aset, kontak lewat kanal komunitas.
 - **404** berbahasa Indonesia dengan tautan ke beranda dan Fakturin.
-- Shell bersama di root layout: skip-link, ticker, header sticky (logo mintools, nav, CTA "Bikin invoice"), footer. Font lokal dimuat via `next/font/local`; tidak ada request eksternal (dibuktikan smoke test).
+- Shell bersama di root layout: skip-link, ticker, header sticky (logo mintools, nav, CTA "Bikin invoice"), footer. Font lokal dimuat via `next/font/local`; tidak ada request eksternal (dibuktikan smoke test baseline).
+
+## Tailwind CSS v4 + shadcn/ui
+
+### Konfigurasi & tema
+
+- **Tailwind v4**: `tailwindcss@4.3.5` + `@tailwindcss/postcss@4.3.5` + `postcss@8.5.35`, dikonfigurasi di `postcss.config.mjs`.
+- **Satu CSS global utama**: `src/app/styles/globals.css`. Hanya file ini yang memuat `@import "tailwindcss";` dan `@import "tw-animate-css";`; file ini diimpor **paling awal** oleh `src/app/styles/load-styles.ts` (titik masuk CSS app layer) sebelum token/base/CSS fitur.
+- **Token museum-zine tetap sumber nilai.** `globals.css` tidak mendefinisikan palet baru; blok `@theme inline` hanya memetakan peran:
+  - peran shadcn: `--color-background` → `--color-surface`, `--color-foreground` → `--color-ink`, `--color-primary` → `--color-accent-yellow`, `--color-destructive` → `--color-accent-magenta`, `--color-border`/`--color-input` → `--color-ink`, `--color-ring` → `--color-focus-ring`, dst.;
+  - peran khas zine dengan prefiks `zine-` (mis. `zine-magenta`, `zine-blue`, `zine-yellow-hover`, `zine-on-dark-muted`) agar tidak bertabrakan dengan nama token semantic lama;
+  - font: `font-sans` → `--font-primitive-body` (Manrope), `font-mono` → JetBrains Mono, `font-heading` → Archivo Black, `font-hand` → Permanent Marker — semuanya tetap diisi `next/font/local` di `app/layout.tsx`;
+  - radius `xs`–`4xl` = 0 px (sudut tegas museum-zine); `@custom-variant dark (&:is(.dark *))` mematikan kelas `dark:` bawaan karena tema selalu terang.
+- **Base global** (`src/shared/styles/base.css`) dibungkus `@layer base` supaya utilitas Tailwind (`@layer utilities`) bisa menimpa aturan elemen `a`, `h1`, `:focus-visible`, dll.
+- **shadcn/ui**: terinisialisasi dengan CLI resmi `npx shadcn@latest init --base base --preset nova --no-monorepo -y`. Hasil: `components.json` dengan `style: "base-nova"` (base **Base UI**, preset **nova**; bukan Radix — gunakan prop `render`, bukan `asChild`), `iconLibrary: "lucide"`, `rsc: true`, `cssVariables: true`.
+- **Alias di `components.json`** (disesuaikan ke struktur FSD/atomic proyek):
+  - `ui` → `@/shared/ui/shadcn` (semua komponen hasil generate, domain-agnostic)
+  - `components` → `@/shared/ui`, `lib` → `@/shared/lib`, `utils` → `@/shared/lib/utils`, `hooks` → `@/shared/hooks`
+  - `src/shared/lib/utils.ts` hanya me-re-export `cn` dari paket `cn@0.5.2` (pengganti clsx + tailwind-merge yang dipasang CLI); komponen generated mengimpor `cn` langsung dari paket itu.
+- Dependency pendukung shadcn: `@base-ui/react@1.10.0`, `class-variance-authority@0.7.1`, `cn@0.5.2`, `lucide-react@1.98.0`, `tw-animate-css@1.5.0`; CLI `shadcn@4.24.1` sebagai devDependency.
+
+### Komponen shadcn terpasang (`src/shared/ui/shadcn/`)
+
+Semua file hasil `npx shadcn@latest add ...` dan sudah di-theme ulang di sumbernya (variant CVA + utilitas token semantic, tanpa hex mentah):
+
+| File | Dipakai oleh |
+| --- | --- |
+| `button.tsx` (Base UI Button) | atom `Button`/`ButtonLink` (varian zine: primary/accent/ink/magenta/ghost/outline/dashed/onDark/tool/link; ukuran small/medium/large/icon; hook `btn`, `btn--*` dipertahankan), `IconButton`, `ToastAction` |
+| `badge.tsx` (Base UI `useRender`) | atom `Badge` dengan varian `tone` (yellow/magenta/blue/green/orange/ink/cream) |
+| `input.tsx`, `textarea.tsx`, `label.tsx`, `field.tsx` | molekul `LabeledInput`, `LabeledTextarea` (dan `NumberField` lewat `LabeledInput`); `FieldGroup`/`Field`/`FieldLabel` dipakai di `InvoiceForm`, `TaxSection`, `PaymentSection` |
+| `toggle.tsx`, `toggle-group.tsx` (Base UI ToggleGroup) | chip preset pajak di `TaxSection` (`ToggleGroup` + `ToggleGroupItem`, `aria-pressed` tetap benar) |
+| `toast.tsx` (Base UI Toast, `toast.add()`) | `Toaster` dipasang di `AppProviders`; organism `Toast` menjadi jembatan state editor → toast manager untuk undo "Mulai baru"/"Muat contoh" |
+| `tooltip.tsx` (Base UI Tooltip) | `IconButton` (tombol hapus item); `TooltipProvider` dipasang di `AppProviders` |
+| `separator.tsx` | dipakai internal `field.tsx` (`FieldSeparator`) |
+
+`AppProviders` sekarang membungkus aplikasi dengan `QueryClientProvider` → `TooltipProvider` → `Toaster`.
+
+### Yang memakai Tailwind/shaped shadcn vs yang tetap CSS
+
+- **Dimigrasi ke Tailwind + shadcn**: `Button`/`ButtonLink`, `IconButton` (+ Tooltip), `Badge`, `Eyebrow`, `Logo`, `TapeLabel` (baru; pengganti `.tape-label`), `LabeledInput`/`LabeledTextarea`/`NumberField`, chip pajak (`ToggleGroup`; molekul `ToggleChip` lama dihapus), `Toast` (Base UI Toast manager), `SiteHeader`, `SiteFooter`, `TickerBar`, `FieldGroup` di form. Hook class lama yang masih dirujuk aturan kontekstual fitur (`btn`, `btn--small`, `btn--large`, `tool-card--live .btn`, `eyebrow`, `badge`, `site-header`, `ticker`, dst.) dipertahankan.
+- **Tetap CSS kustom (khas museum-zine/cetak)**: `features/tool-catalog/ui/landing.css` (hero, bab, kartu pameran, FAQ, CTA), `entities/invoice/ui/invoice-document.css` (dokumen A4), `features/invoice-editor/ui/invoice-editor.css` (kartu form, item, ringkasan, panel pratinjau, override responsif tombol toolbar/mobile), `features/privacy-policy/ui/legal.css`, `shared/styles/base.css` (`@layer base`: reset tipografi, `.container`, skip-link, `.script`), `shared/styles/responsive.css` (bagian fitur), `features/invoice-editor/ui/invoice-print.css` (`@page` A4 + `@media print`).
+- **`src/shared/ui/ui.css` dihapus** — seluruh isinya (ticker/header/logo/tombol/badge/eyebrow/tape/field/chip/icon-btn/toast) sudah pindah ke Tailwind + shadcn; `.field-note` pindah ke `invoice-editor.css`.
+
+### Menambah komponen shadcn baru
+
+Jalankan dari `mintools-web/` memakai runner proyek (CLI sudah ada sebagai devDependency):
+
+```bash
+npx shadcn@latest docs button dialog       # lihat URL docs + contoh API (Base UI)
+npx shadcn@latest add dialog               # generate ke src/shared/ui/shadcn/ sesuai components.json
+npx shadcn@latest add dialog --dry-run     # pratinjau sebelum menimpa
+```
+
+Aturan yang diikuti: baca file hasil generate; biarkan impor memakai alias `@/shared/ui/shadcn/...` dan `cn` dari paket `cn`; theme ulang lewat varian CVA/utilitas token semantic (bukan `className` override warna/typografi atau hex mentah); form memakai `FieldGroup`/`Field`/`FieldLabel`/`FieldControl`; opsi 2–7 pilihan memakai `ToggleGroup`; ikon memakai `lucide-react`; jangan decode preset manual. Komponen baru otomatis bertipe boundaries `shadcn` dan hanya boleh mengimpor sesama `shadcn` + `shared`. Bila CLI gagal di tahap `npm install` karena sandbox (`spawn EPERM`), pasang dependency yang disebut CLI dengan `npm install` biasa lalu jalankan ulang `add`.
 
 ## Struktur folder
 
 ```text
-app/                                  # route tipis (Next App Router)
-  layout.tsx                          # font lokal, metadata, AppProviders + AppShell, impor styles
-  page.tsx                            # -> <LandingPage />
-  invoice/page.tsx                    # -> <InvoiceEditorPage />
-  privasi/page.tsx                    # -> <PrivacyPolicyPage />
-  not-found.tsx
-  icon.svg
-src/
-  app/                                # FSD app layer (bukan folder route Next)
-    providers/AppProviders.tsx        # QueryClientProvider
-    layouts/AppShell.tsx              # template: Ticker + Header + <main> + Footer
-    styles/load-styles.ts             # satu-satunya tempat impor CSS global
-  shared/
-    tokens/{primitives,semantic,components}.css   # token 3 tier
-    styles/{base,responsive}.css
-    lib/number.ts                     # toNumber gaya Indonesia, clamp (domain-agnostic)
-    api/{http.ts,query-client.ts}     # fetch wrapper + ApiError + factory QueryClient
-    ui/
-      atoms/                          # Button/ButtonLink, Badge, Eyebrow, Icon, IconButton, Logo
-      molecules/                      # LabeledInput, LabeledTextarea, NumberField, ToggleChip
-      organisms/                      # SiteHeader, SiteFooter, TickerBar, Toast
-      ui.css                          # gaya UI bersama (domain-agnostic)
-    assets/fonts/                     # woff2 + lisensi OFL (disalin dari fakturin/assets/fonts)
-  entities/
-    invoice/
-      model/                          # types, limits, number, date, totals, state (logika murni)
-      ui/InvoiceDocument.tsx + .css   # UI entity-aware pratinjau A4
-      index.ts                        # public API entity
-  features/
-    tool-catalog/                     # landing hub: model/tools.ts + ui/LandingPage.tsx + landing.css
-    invoice-editor/
-      model/                          # editor-reducer, draft-storage, print-invoice, use-invoice-editor
-      ui/                             # InvoiceEditorPage (client container), InvoiceForm,
-                                      # ItemsSection, TaxSection, PaymentSection, InvoicePreviewPanel
-      ui/invoice-editor.css, invoice-print.css
-      index.ts                        # public API: InvoiceEditorPage
-    privacy-policy/
-    invoice-sync/                     # api/{invoice-api,invoice-queries}.ts + model/query-keys.ts
-  app/styles/load-styles.ts           # (lihat di atas)
-tests/                                # Vitest: 5 berkas, 43 tes
-scripts/smoke.mjs                     # smoke browser opsional
+mintools-web/
+  components.json                     # konfigurasi shadcn/ui (base-nova, Base UI, alias @/shared/...)
+  postcss.config.mjs                  # @tailwindcss/postcss
+  app/                                # route tipis (Next App Router)
+    layout.tsx                        # font lokal, metadata, AppProviders + AppShell, impor styles
+    page.tsx                          # -> <LandingPage />
+    invoice/page.tsx                  # -> <InvoiceEditorPage />
+    privasi/page.tsx                  # -> <PrivacyPolicyPage />
+    not-found.tsx
+    icon.svg
+  src/
+    app/                              # FSD app layer (bukan folder route Next)
+      providers/AppProviders.tsx      # QueryClientProvider + TooltipProvider + Toaster
+      layouts/AppShell.tsx            # template: Ticker + Header + <main> + Footer
+      styles/load-styles.ts           # satu-satunya tempat impor CSS global
+      styles/globals.css              # CSS global utama: @import "tailwindcss" + @theme inline + tw-animate-css
+    shared/
+      tokens/{primitives,semantic,components}.css   # token 3 tier (sumber nilai)
+      styles/{base,responsive}.css    # base (@layer base), responsif fitur
+      lib/number.ts                   # toNumber gaya Indonesia, clamp (domain-agnostic)
+      lib/utils.ts                    # re-export cn() dari paket "cn"
+      api/{http.ts,query-client.ts}   # fetch wrapper + ApiError + factory QueryClient
+      ui/
+        atoms/                        # Button/ButtonLink (shadcn), Badge (shadcn), Eyebrow, Icon,
+                                      # IconButton (shadcn Tooltip), Logo, TapeLabel
+        molecules/                    # LabeledInput/LabeledTextarea (shadcn Field+Input/Textarea),
+                                      # NumberField
+        organisms/                    # SiteHeader, SiteFooter, TickerBar, Toast (jembatan toast shadcn)
+        shadcn/                       # komponen resmi hasil CLI: button, badge, input, textarea,
+                                      # label, field, toggle, toggle-group, tooltip, toast, separator
+      assets/fonts/                   # woff2 + lisensi OFL (disalin dari fakturin/assets/fonts)
+    entities/
+      invoice/
+        model/                        # types, limits, number, date, totals, state (logika murni)
+        ui/InvoiceDocument.tsx + .css # UI entity-aware pratinjau A4 (CSS kustom)
+        index.ts                      # public API entity
+    features/
+      tool-catalog/                   # landing hub: model/tools.ts + ui/LandingPage.tsx + landing.css
+      invoice-editor/
+        model/                        # editor-reducer, draft-storage, print-invoice, use-invoice-editor
+        ui/                           # InvoiceEditorPage (client container), InvoiceForm,
+                                        # ItemsSection, TaxSection, PaymentSection, InvoicePreviewPanel
+        ui/invoice-editor.css, invoice-print.css
+        index.ts                      # public API: InvoiceEditorPage
+      privacy-policy/
+      invoice-sync/                   # api/{invoice-api,invoice-queries}.ts + model/query-keys.ts
+  tests/                              # Vitest: 5 berkas, 43 tes
+  scripts/smoke.mjs                   # smoke browser opsional
 ```
 
 ### Atomic design & batas dependensi
@@ -115,35 +175,36 @@ Dependencies mengalir satu arah:
 
 ```text
 app/ (route)  →  src/app (provider, shell, CSS loader)
-route / app   →  features  →  entities  →  shared/ui (atom → molecule → organism) + shared/lib|api
+route / app   →  features  →  entities  →  shared/ui (shadcn/atom → molecule → organism) + shared/lib|api
 ```
 
-- **Atoms** domain-agnostic dan presentasional: `Button`/`ButtonLink` (varian primary/accent/ink/magenta/ghost/outline/dashed ukuran small/medium/large, default `type="button"`), `IconButton` (label aksesibel wajib), `Badge`, `Eyebrow`, `Icon` (SVG inline), `Logo`. `ButtonLink`/`Logo` memakai `next/link` agar navigasi client-side; ini satu-satunya "pengetahuan navigasi" di atom.
-- **Molecules**: `LabeledInput`/`LabeledTextarea` (label + kontrol native + `htmlFor`, penanda opsional), `NumberField` (buffer teks lokal agar ketikan `1,5`/string kosong tidak dipaksa balik; nilai final tetap di reducer pemilik; sinkron saat blur/perubahan eksternal), `ToggleChip` (`aria-pressed`).
+- **`shared/ui/shadcn`** (tipe boundaries sendiri, `shadcn`): primitive hasil generate shadcn/ui, domain-agnostic, hanya boleh mengimpor sesama `shadcn` + `shared/lib|api`.
+- **Atoms** domain-agnostic dan presentasional: `Button`/`ButtonLink` (membungkus Button shadcn/Base UI; varian primary/accent/ink/magenta/ghost/outline/dashed/onDark ukuran small/medium/large, default `type="button"`), `IconButton` (label wajib; Tooltip shadcn), `Badge` (Badge shadcn), `Eyebrow`, `Icon` (SVG inline), `Logo`, `TapeLabel`. `ButtonLink`/`Logo` memakai `next/link` agar navigasi client-side; ini satu-satunya "pengetahuan navigasi" di atom.
+- **Molecules**: `LabeledInput`/`LabeledTextarea` (Field + FieldLabel + Input/Textarea shadcn, `htmlFor`/`id`, penanda opsional), `NumberField` (buffer teks lokal agar ketikan `1,5`/string kosong tidak dipaksa balik; nilai final tetap di reducer pemilik; sinkron saat blur/perubahan eksternal).
 - **Organisms generik**: `SiteHeader`, `SiteFooter`, `TickerBar`, `Toast` — menerima data lewat props; konten/nav milik app layer.
 - **Domain organisms** tinggal di feature: `InvoiceForm`, `ItemsSection`, `TaxSection`, `PaymentSection`, `InvoicePreviewPanel`; sedangkan `InvoiceDocument` ada di entity karena merupakan representasi model invoice yang dipakai ulang.
 - **Template/app shell** ada di `src/app/layouts/AppShell.tsx`; **route** di `app/` hanya metadata + memanggil satu feature screen.
 - **Public API per slice**: `index.ts` di setiap level `shared/ui/*`, `entities/invoice`, `features/*`. Fitur hanya mengimpor entity lewat `entities/invoice/index.ts`.
-- **Ditegakkan otomatis** lewat `eslint-plugin-boundaries@7.4.5` (`boundaries/dependencies`, alias `@/*` lewat `import/resolver` TypeScript). Kebijakan: atom → shared; molecule → atom+shared; organism → atom+molecule+shared; entity → shared UI + entity sendiri; feature → shared UI + entity **hanya `index.ts`** + fitur sendiri; route → app/shared + feature & entity **hanya `index.ts`**; app layer adalah composition root (boleh menyentuh CSS fitur). Saya sudah memverifikasi aturan ini dengan dua pelanggaran sengaja (atom mengimpor feature; route mengimpor file internal feature) dan keduanya ditolak ESLint. Impor CSS global dikumpulkan di `src/app/styles/load-styles.ts` agar route tidak perlu deep-import ke fitur.
+- **Ditegakkan otomatis** lewat `eslint-plugin-boundaries@7.4.5` (`boundaries/dependencies`, alias `@/*` lewat `import/resolver` TypeScript). Kebijakan: shadcn → shadcn+shared; atom → shadcn+shared; molecule → atom+shadcn+shared; organism → atom+molecule+shadcn+shared; entity → shared UI (termasuk shadcn) + entity sendiri; feature → shared UI (termasuk shadcn) + entity **hanya `index.ts`** + fitur sendiri; route → app/shared UI (termasuk shadcn) + feature & entity **hanya `index.ts`**; app layer adalah composition root (boleh menyentuh CSS fitur). Impor CSS global dikumpulkan di `src/app/styles/load-styles.ts` agar route tidak perlu deep-import ke fitur.
 - **Token 3 tier**:
   1. `primitives.css` — nilai mentah palet museum-zine (krem `#FFF5DD`, tinta `#111111`, biru listrik `#0000F4`, hijau `#64A852`, magenta `#B82297`, oranye `#D35B2B`, kuning `#F4F242`, dll.), keluarga font, skala spasi/garis/gerak/z-index.
-  2. `semantic.css` — peran: `--color-surface`, `--color-paper`, `--color-ink`, `--color-accent-*`, `--color-rule-*`, `--color-on-dark-*`, `--field-*`, `--font-display`, `--font-body`, `--font-script`, `--font-mono`, dsb.
+  2. `semantic.css` — peran: `--color-surface`, `--color-paper`, `--color-ink`, `--color-accent-*`, `--color-rule-*`, `--color-on-dark-*`, `--field-*`, `--font-display`, `--font-body`, `--font-script`, `--font-mono`, dsb. `@theme inline` di `globals.css` memetakan peran shadcn/Tailwind ke lapisan ini.
   3. `components.css` — slot theming publik: `--button-*`, `--field-*`, `--card-*`, `--header-*`, `--footer-*`, `--doc-*`, `--toast-*`.
-  CSS komponen tidak memakai hex mentah; semua sudah dipetakan ke token semantic/component. File CSS diimpor sekali di app layer dengan urutan cascade: token → base → UI bersama → landing → entity doc → invoice editor → legal → responsif → cetak.
+  CSS komponen tidak memakai hex mentah; komponen Tailwind memakai token semantic lewat utilitas (mis. `bg-primary` → `var(--color-accent-yellow)`, `bg-zine-magenta` → `var(--color-accent-magenta)`) atau arbitrary value yang menunjuk variabel token.
 - **Font lokal**: Archivo Black, Manrope (variable 400–800), JetBrains Mono (variable 400–700), Permanent Marker — disalin dari `fakturin/assets/fonts/*.woff2` ke `src/shared/assets/fonts/` beserta lisensi OFL (`licenses/`). `next/font/local` di `app/layout.tsx` mengisi variabel `--font-archivo-black`, dst. yang dirujuk token primitif. Tidak ada hotlink Google Fonts.
 
-Pragmatisme: gaya UI tetap berupa CSS global per pemilik lapisan (bukan CSS Modules per komponen) supaya hasil port prototipe konsisten dan mudah dibandingkan; batas arsitektur ditegakkan di impor TS, sedangkan impor CSS dipusatkan di app layer. Beberapa kelas prototipe untuk fitur yang tidak diport (modal waitlist, kartu harga) tidak dibawa; `.site-footer--compact` dan CSS `preview-mock/feature-exhibit` yang tidak terpakai masih ada di stylesheet hasil port (tidak mengganggu).
+Pragmatisme: komponen generik kini berbasis Tailwind v4 + shadcn/ui; desain khas museum-zine dan cetak A4 dipertahankan sebagai CSS per pemilik lapisan (bukan CSS Modules) supaya hasil port prototipe tetap konsisten. Batas arsitektur ditegakkan di impor TS, sedangkan impor CSS dipusatkan di app layer. Beberapa kelas prototipe untuk fitur yang tidak diport (modal waitlist, kartu harga) tidak dibawa; `.site-footer--compact` dan CSS `preview-mock/feature-exhibit` yang tidak terpakai masih ada di stylesheet hasil port (tidak mengganggu).
 
 ## State & data lokal
 
 - **Form memakai React state/`useReducer`** (`src/features/invoice-editor/model/editor-reducer.ts`), bukan TanStack Form/Query. Reducer murni menerima action creator yang sudah menghitung `Date`/item baru; reducer tidak melakukan fetch/IO. Batas panjang teks, clamp pajak 0–100, diskon/harga non-negatif, item maks. 60, auto-shift jatuh tempo, dan invalidasi undo ada di sini dan diuji.
 - **LocalStorage**: kunci utama `fakturin.invoice.draft.v2` (JSON berisi state berbentuk `version: 1`, sama seperti prototipe). Bila v2 belum ada/rusak, kunci lama `fakturin.invoice.v1` dibaca dan dinormalisasi lalu otomatis ditulis ulang ke v2 saat ada perubahan; kunci lama tidak dihapus. Tidak ada data server/palsu yang disimpan seolah-olah di backend.
 - **Hydration aman SSR**: `useSyncExternalStore` membedakan snapshot server (`false`, placeholder "Menyiapkan editor invoice…") dan klien (`true`); pembacaan localStorage terjadi di inisialisasi state klien setelah hidrasi, sehingga tidak ada mismatch tanggal/ID. Bila storage diblokir/penuh, aplikasi tetap jalan dengan contoh dan status error.
-- **Undo** disimpan di state editor (`undo: { snapshot, message }`) untuk "Mulai baru"/"Muat contoh"; toast menampilkan tombol Urungkan.
+- **Undo** disimpan di state editor (`undo: { snapshot, message }`) untuk "Mulai baru"/"Muat contoh"; `Toast` meneruskan pesan + aksi ke Base UI Toast manager (8 detik untuk undo, 3,4 detik untuk pemberitahuan). Perubahan lain menutup toast tanpa memanggil `onDismiss`.
 
 ## Integrasi API & TanStack Query
 
-**Belum tersambung.** Tidak ada halaman yang memanggil API; smoke test memastikan nol request eksternal dan nol request ke `127.0.0.1:8080`.
+**Belum tersambung.** Tidak ada halaman yang memanggil API; smoke test baseline memastikan nol request eksternal dan nol request ke `127.0.0.1:8080`.
 
 - `NEXT_PUBLIC_API_URL` default `http://127.0.0.1:8080` (lihat `.env.example`; salin ke `.env.local` bila perlu). Dibaca lewat `getApiBaseUrl()` di `src/shared/api/http.ts`.
 - `apiFetch<T>(path, options)` — fetch wrapper: gabung base URL, body JSON otomatis + header `Content-Type`, hormati header pemanggil, parse JSON/teks, lempar `ApiError { message, status, body }`; error jaringan → `ApiError` status 0; `AbortError` diteruskan agar bisa diabaikan TanStack Query.
@@ -162,18 +223,20 @@ Pragmatisme: gaya UI tetap berupa CSS global per pemilik lapisan (bukan CSS Modu
 
 ## Pengujian & verifikasi
 
-- `npm run lint` — bersih (0 error, 0 warning).
+Status setelah migrasi Tailwind v4 + shadcn/ui (1 Januari 2027):
+
+- `npm run lint` — bersih (0 error, 0 warning), termasuk boundaries dengan tipe `shadcn` baru.
 - `npm run typecheck` — bersih (`tsc --noEmit`, strict).
-- `npm test` — **5 berkas, 43 tes lulus**: 16 tes inti invoice (port 15 tes `fakturin/tests/core.test.cjs`; tes `escapeHTML` diganti uji validasi ID item karena React JSX meng-escape teks otomatis), 13 reducer editor, 5 penyimpanan/migrasi draf, 7 `apiFetch`, 2 judul cetak.
+- `npm test` — **5 berkas, 43 tes lulus**: 16 tes inti invoice (port 15 tes `fakturin/tests/core.test.cjs`; tes `escapeHTML` diganti uji validasi ID item karena React JSX meng-escape teks otomatis), 13 reducer editor, 5 penyimpanan/migrasi draf, 7 `apiFetch`, 2 judul cetak. Tes unit tidak bergantung pada markup sehingga tidak perlu diubah.
 - `npm run build` — sukses (Next 16.5.3 Turbopack): `/`, `/_not-found`, `/icon.svg`, `/invoice`, `/privasi` ter-prerender statis.
-- `npm run smoke` — **23 langkah lulus** terhadap server produksi port 4310 di Edge headless 1440 px & 390 px: landing, CTA, contoh awal, edit, qty `1,5`, chip pajak, clamp 100%, diskon, nomor otomatis, tanggal +14, tambah/hapus item + fokus, `window.print` + judul berkas, semua tersimpan v2, Mulai baru + undo, Muat contoh, reload, migrasi v1→v2, media cetak + PDF A4 (94 KB), mobile, privasi, 404, nol request eksternal, nol error konsol/halaman. Artefak (7 screenshot + PDF) ditulis ke `test-output/` dan **di-gitignore**.
-- `scripts/smoke.mjs` dengan CDP dijalankan di sandbox ini; secara normal cukup `npm run smoke` dengan Edge terpasang (atau `SMOKE_BROWSER_CHANNEL=chrome`).
+- `npm run smoke` — **belum diverifikasi ulang setelah migrasi di sandbox ini**: Edge headless gagal dijalankan karena sandbox memblokir pipe/mojo proses (`FATAL ... Access is denied (0x5)` / `spawn EPERM`), dan approval akses penuh tidak tersedia. Skrip 23 langkah tidak diubah; ID, name, dan hook class yang dipakai selector smoke (`a.btn`, `.site-nav .nav-link`, `#invoice-form`, `input[inputmode="decimal"]`, `.doc__*`, `.save-state`, `.toast`, `.mobile-actions`, `.legal__body section`, dll.) dipertahankan. Baseline sebelum migrasi tercatat 23 langkah lulus (artefak lama di `test-output/` di-gitignore). Pada mesin dengan Edge normal, jalankan `npm run build && npm run start -- -p 4310` lalu `npm run smoke`.
 
 ### Catatan khusus sandbox pada konfigurasi
 
 - `next.config.ts` menyetel `typescript.ignoreBuildErrors: true` karena sandbox workspace memblokir `spawn` proses `tsc` dari `next build` (`EPERM`). **Typecheck tetap wajib lewat `npm run typecheck` / `npm run check`**; build tetap mengompilasi seluruh bundel. Di mesin/CI normal, opsi ini boleh dihapus agar build ikut mengecek tipe.
 - `experimental.workerThreads: true` + `experimental.cpus: 1` menghindari pool worker Next berbasis `fork` yang juga kena `EPERM`. Bisa dikembalikan ke default di luar sandbox.
 - Vitest memakai `pool: 'threads'` dengan alasan serupa (default `forks` gagal `spawn EPERM`).
+- CLI shadcn memanggil `npm install` sebagai child process; di sandbox ini langkah itu `EPERM`. `components.json` dan file komponen ditulis CLI, dependency dipasang manual via PowerShell `npm install`.
 
 ## Yang disederhanakan / diubah dari prototipe
 
@@ -183,6 +246,6 @@ Pragmatisme: gaya UI tetap berupa CSS global per pemilik lapisan (bukan CSS Modu
 - **Input angka** memakai teks + `inputMode` (`decimal`/`numeric`) bukan `type="number"`, agar koma desimal Indonesia dan ketikan antara tetap nyaman; nilai tetap dinormalisasi di reducer. Tanggal memakai input `date` native (format tampilan tanggal mengikuti locale browser; pratinjau selalu format Indonesia).
 - **"Muat contoh"** ditambahkan di toolbar pratinjau; prototipe hanya menampilkan contoh saat kunjungan pertama. Semua aksi mulai baru/muat contoh punya undo.
 - **State ditulis ulang** dari manipulasi DOM prototipe menjadi reducer + React; `escapeHTML` tidak diperlukan lagi (JSX meng-escape), sedangkan normalisasi ID item diuji. Fokus otomatis setelah tambah/hapus item dipertahankan.
-- **CSS**: blok harga & modal tidak dibawa; kelas yang tidak terpakai dari bagian landing (mis. `preview-mock`, `feature-exhibit`) masih tersisa. Semua warna/font dipetakan ke token, `@font-face` diganti `next/font/local`.
+- **CSS/UI**: migrasi ke Tailwind CSS v4 + shadcn/ui (Base UI, base-nova). Komponen generik memakai shadcn yang di-theme ulang; `ui.css` dihapus; `ToggleChip` diganti `ToggleGroup`; toast kustom diganti Base UI Toast (`toast.add()`) dengan jembatan `Toast`; tombol ikon hapus kini memakai Tooltip. Blok harga & modal prototipe tidak dibawa; kelas khas landing/dokumen/form/legal/cetak tetap CSS. `@font-face` diganti `next/font/local`, tanpa hotlink.
 - **Cetak**: aturan cetak prototipe dipertahankan (A4, hanya `.doc`). Invoice dengan item sangat banyak (hingga 60) bisa berlanjut ke halaman berikutnya—tidak ada pemaksaan skala agar selalu satu halaman; invoice wajar (mis. contoh 2 item) muat satu halaman.
 - **API**: `invoice-sync` hanya contoh belum terpakai; tidak ada data server palsu.

@@ -1,4 +1,7 @@
 import type { InputHTMLAttributes, ReactNode } from 'react';
+import { cn } from '@/shared/lib/utils';
+import { Field, FieldLabel } from '@/shared/ui/shadcn/field';
+import { Input } from '@/shared/ui/shadcn/input';
 
 export interface LabeledInputProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'className'> {
@@ -11,7 +14,8 @@ export interface LabeledInputProps
 }
 
 /**
- * Molekul Label + Input native. Mengurus htmlFor/id dan aria lewat props native.
+ * Molekul Label + Input. Komposisi shadcn/ui: Field (Base UI/registry) +
+ * FieldLabel + Input yang sudah di-theme museum-zine.
  * Tidak tahu apa pun tentang invoice; nilai & onChange datang dari pemilik form.
  */
 export function LabeledInput({
@@ -22,17 +26,17 @@ export function LabeledInput({
   ...inputProps
 }: LabeledInputProps) {
   return (
-    <div className={['field', fieldClassName].filter(Boolean).join(' ')}>
-      <label htmlFor={id}>
+    <Field className={cn('field min-w-0 gap-1.5', fieldClassName)}>
+      <FieldLabel htmlFor={id} className="gap-1">
         {label}
         {optional ? (
           <>
             {' '}
-            <span className="optional">(opsional)</span>
+            <span className="text-[.92em] font-medium text-zine-ink-subtle">(opsional)</span>
           </>
         ) : null}
-      </label>
-      <input id={id} {...inputProps} />
-    </div>
+      </FieldLabel>
+      <Input id={id} {...inputProps} />
+    </Field>
   );
 }

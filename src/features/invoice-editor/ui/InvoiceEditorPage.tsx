@@ -58,7 +58,7 @@ export function InvoiceEditorPage() {
                     formulir kosong.
                   </span>
                 </p>
-                <Button variant="ghost" size="small" onClick={actions.startNew}>
+                <Button variant="outline" size="small" onClick={actions.startNew}>
                   Mulai dari kosong
                 </Button>
               </div>
