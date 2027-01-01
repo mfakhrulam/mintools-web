@@ -26,6 +26,7 @@ const DRAFT_KEY = 'fakturin.invoice.draft.v2';
 const LEGACY_KEY = 'fakturin.invoice.v1';
 const QUOTATION_DRAFT_KEY = 'mintools.penawaran.draft.v1';
 const KWITANSI_DRAFT_KEY = 'mintools.kwitansi.draft.v1';
+const CV_DRAFT_KEY = 'mintools.cv.draft.v1';
 mkdirSync(OUT_DIR, { recursive: true });
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -115,6 +116,16 @@ const waitKwitansiDraft = (predicate, label) =>
     const draft = await readKwitansiDraft();
     return draft && predicate(draft) ? draft : null;
   }, label);
+const readCvDraft = () =>
+  page.evaluate((key) => {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  }, CV_DRAFT_KEY);
+const waitCvDraft = (predicate, label) =>
+  waitFor(async () => {
+    const draft = await readCvDraft();
+    return draft && predicate(draft) ? draft : null;
+  }, label);
 async function assertNoHorizontalOverflow(label) {
   const { scrollWidth, innerWidth } = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
@@ -138,17 +149,23 @@ try {
   console.log(`Smoke test ${BASE_URL} (${CDP_URL ? `CDP ${CDP_URL}` : 'launch browser'})`);
 
   /* ------------------------------ landing / ------------------------------ */
-  await step('landing: judul, hero, CTA, dan 3 kartu alat live ter-render', async () => {
+  await step('landing: judul, hero, CTA, dan 4 kartu alat live dalam 2 kategori ter-render', async () => {
     const response = await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
     assert.equal(response.status(), 200);
     assert.match(await page.title(), /mintools/);
     assert.match(await textOf(page.locator('h1')), /alat rapi\./i);
     await waitText(page.locator('.hero__big'), 'Alat rapi.', 'hero big');
-    assert.equal(await page.locator('.tool-card').count(), 3);
-    assert.equal(await page.locator('.tool-card--live').count(), 3);
+    assert.equal(await page.locator('.tool-card').count(), 4);
+    assert.equal(await page.locator('.tool-card--live').count(), 4);
     assert.equal(await page.locator('.tool-card--soon').count(), 0);
     assert.match(await textOf(page.locator('.tool-card--live').first()), /Fakturin Invoice/i);
-    assert.match(await textOf(page.locator('.tool-card--live').last()), /Kwitansi/i);
+    assert.match(await textOf(page.locator('.tool-card--live').last()), /CV/i);
+    // Dua grup kategori berurutan dari registry: dokumen-administrasi (3) lalu karier (1, CV).
+    assert.equal(await page.locator('.tool-category').count(), 2);
+    assert.match(await textOf(page.locator('.tool-category__title').nth(0)), /Dokumen & administrasi/i);
+    assert.equal(normalizeText(await textOf(page.locator('.tool-category__title').nth(1))), 'KARIER');
+    assert.equal(await page.locator('.tool-category').nth(0).locator('.tool-card').count(), 3);
+    assert.equal(await page.locator('.tool-category').nth(1).locator('.tool-card').count(), 1);
     assert.equal(
       await page.locator('.tool-card--live a.btn', { hasText: 'Surat Penawaran' }).getAttribute('href'),
       '/penawaran',
@@ -157,6 +174,11 @@ try {
       await page.locator('.tool-card--live a.btn', { hasText: 'Kwitansi' }).getAttribute('href'),
       '/kwitansi',
     );
+    assert.equal(
+      await page.locator('.tool-card--live a.btn', { hasText: 'Buka CV' }).getAttribute('href'),
+      '/cv',
+    );
+    assert.match(await textOf(page.locator('.tool-card--live a.btn', { hasText: 'Buka CV' })), /Buka CV/i);
     assert.equal(await page.locator('.tool-card__status--soon').count(), 0);
     const cta = page.locator('a.btn', { hasText: 'Buka Fakturin Invoice' }).first();
     assert.equal(await cta.getAttribute('href'), '/invoice');
@@ -822,6 +844,208 @@ try {
     await page.setViewportSize({ width: 1440, height: 1000 });
   });
 
+  /* ------------------------------ /cv ------------------------------ */
+  await step('cv: kunjungan pertama contoh tampil (Raka Pratama), belum ada draf', async () => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    const response = await page.goto(`${BASE_URL}/cv`, { waitUntil: 'networkidle' });
+    assert.equal(response.status(), 200);
+    assert.match(await page.title(), /CV/);
+    await page.waitForSelector('#cv-form');
+    assert.ok(await page.locator('.sample-banner').isVisible());
+    await waitText(page.locator('.cv__name'), 'Raka Pratama', 'nama contoh CV');
+    await waitText(page.locator('.cv__headline'), 'Frontend Developer', 'headline contoh CV');
+    assert.equal(await page.locator('#cv-full-name').inputValue(), 'Raka Pratama');
+    assert.equal(await page.locator('#cv-experiences .cv-entry').count(), 2);
+    assert.equal(await page.locator('#cv-educations .cv-entry').count(), 1);
+    assert.match(await textOf(page.locator('.cv__entry-period').first()), /Sekarang/);
+    assert.match(await textOf(page.locator('.cv__entry-period').nth(1)), /Jul 2021 — Jan 2023/);
+    assert.ok(await page.locator('.cv__bullets li').first().isVisible());
+    assert.equal(await readCvDraft(), null);
+    await screenshot('16-cv-desktop.png', { fullPage: true });
+  });
+
+  await step('cv: edit nama & ringkasan → pratinjau live, banner contoh hilang, auto-save kunci draf', async () => {
+    await page.locator('#cv-full-name').fill('Raka Uji');
+    await waitText(page.locator('.cv__name'), 'Raka Uji', 'nama di pratinjau CV');
+    await page.locator('#cv-summary').fill('Ringkasan profil untuk pengujian.');
+    await waitText(page.locator('.cv__summary'), 'Ringkasan profil untuk pengujian.', 'ringkasan di pratinjau CV');
+    const draft = await waitCvDraft(
+      (value) =>
+        value.personal?.fullName === 'Raka Uji' &&
+        value.personal?.summary === 'Ringkasan profil untuk pengujian.' &&
+        value.sampleMode === false,
+      'draf CV tersimpan',
+    );
+    assert.equal(draft.version, 1);
+    await waitSaved();
+    assert.equal(await page.locator('.sample-banner').count(), 0);
+    await screenshot('17-cv-terisi-desktop.png', { fullPage: true });
+  });
+
+  await step('cv: pengalaman — tambah, isi, "Masih bekerja" menonaktifkan bulan selesai, hapus', async () => {
+    const entries = page.locator('#cv-experiences .cv-entry');
+    await page.getByRole('button', { name: 'Tambah pengalaman' }).click();
+    await waitFor(async () => (await entries.count()) === 3, 'tiga pengalaman CV');
+    const third = entries.nth(2);
+    await third.locator('input[type="text"]').nth(0).fill('QA Engineer');
+    await third.locator('input[type="text"]').nth(1).fill('PT Uji Sejahtera');
+    await third.locator('input[type="month"]').nth(0).fill('2025-01');
+    await waitText(
+      page.locator('.cv__entry-title').nth(2),
+      'QA Engineer',
+      'posisi pengalaman baru di pratinjau CV',
+    );
+    assert.match(await textOf(page.locator('.cv__entry-period').nth(2)), /Jan 2025/);
+    await third.locator('input[type="checkbox"]').check();
+    const endMonth = third.locator('input[type="month"]').nth(1);
+    await waitFor(async () => endMonth.isDisabled(), 'bulan selesai nonaktif saat masih bekerja');
+    await waitText(
+      page.locator('.cv__entry-period').nth(2),
+      'Jan 2025 — Sekarang',
+      'periode "Sekarang" di pratinjau CV',
+    );
+    await page.getByRole('button', { name: 'Hapus pengalaman 3', exact: true }).click();
+    await waitFor(async () => (await entries.count()) === 2, 'dua pengalaman CV tersisa');
+    await waitFor(async () => (await page.locator('.cv__entry-title').count()) === 3, 'dua pengalaman + satu pendidikan di pratinjau');
+    await waitCvDraft(
+      (value) => value.experiences?.length === 2,
+      'draf CV berisi dua pengalaman setelah hapus',
+    );
+  });
+
+  await step('cv: pendidikan, keahlian, bahasa & sertifikasi memperbarui pratinjau', async () => {
+    const edu = page.locator('#cv-educations .cv-entry').first();
+    await edu.locator('input[type="text"]').nth(0).fill('S2 Teknik Informatika');
+    await waitText(
+      page.locator('.cv__entry-title').nth(2),
+      'S2 Teknik Informatika',
+      'gelar pendidikan di pratinjau CV',
+    );
+    await page.locator('#cv-skills').fill('React\nTypeScript\nFigma');
+    await page.locator('#cv-languages').fill('Indonesia — Native\nInggris — Profesional');
+    await page.locator('#cv-certifications').fill('Sertifikasi Front-End Developer — Dicoding (2022)');
+    await waitFor(async () => (await page.locator('.cv__skills li').count()) === 3, 'tiga keahlian di pratinjau CV');
+    assert.match(await textOf(page.locator('.cv__skills li').first()), /React/);
+    assert.equal(await page.locator('.cv__inline-list li').count(), 2);
+    assert.match(await textOf(page.locator('.cv__contacts')), /halo@rakapratama\.id/);
+    const draft = await waitCvDraft(
+      (value) =>
+        value.educations?.[0]?.degree === 'S2 Teknik Informatika' &&
+        Array.isArray(value.skills) &&
+        value.skills.length === 3 &&
+        value.languages?.length === 2 &&
+        value.certifications?.length === 1,
+      'draf CV berisi pendidikan & daftar',
+    );
+    assert.deepEqual(draft.skills, ['React', 'TypeScript', 'Figma']);
+    await waitSaved();
+  });
+
+  await step('cv: Unduh PDF memanggil window.print dengan judul berkas benar', async () => {
+    await page.evaluate(() => {
+      window.__originalTitle = document.title;
+      window.__printedTitle = null;
+      window.print = () => {
+        window.__printedTitle = document.title;
+      };
+    });
+    await page.locator('.preview-toolbar').getByRole('button', { name: 'Unduh PDF' }).click();
+    const printed = await waitFor(
+      async () => page.evaluate(() => window.__printedTitle),
+      'window.print CV terpanggil',
+    );
+    assert.equal(printed, 'CV — Raka Uji — mintools');
+    await page.evaluate(() => {
+      document.title = window.__originalTitle;
+    });
+  });
+
+  await step('cv: Mulai baru mengosongkan form (tanpa nomor) & bisa di-undo', async () => {
+    await page.locator('.preview-toolbar').getByRole('button', { name: 'Mulai baru' }).click();
+    await waitFor(async () => (await page.locator('#cv-full-name').inputValue()) === '', 'form CV kosong');
+    assert.equal(await page.locator('#cv-experiences .cv-entry').count(), 1);
+    assert.equal(await page.locator('#cv-educations .cv-entry').count(), 1);
+    assert.equal(await page.locator('#cv-skills').inputValue(), '');
+    assert.equal(await page.locator('.sample-banner').count(), 0);
+    await waitText(page.locator('.cv__name'), 'Nama lengkap', 'nama placeholder CV kosong');
+    assert.equal(await page.locator('.cv__empty').count(), 1);
+    const toast = page.locator('.toast');
+    await waitFor(async () => (await toast.count()) === 1, 'toast CV muncul');
+    assert.match(await textOf(toast), /Formulir CV kosong siap diisi\./);
+    await toast.getByRole('button', { name: 'Urungkan' }).click();
+    await waitValue(page.locator('#cv-full-name'), 'Raka Uji', 'nama dipulihkan via undo CV');
+    await waitText(page.locator('.cv__name'), 'Raka Uji', 'pratinjau CV dipulihkan');
+    await waitFor(async () => /Kembali ke CV sebelumnya\./.test(await textOf(toast)), 'toast undo CV');
+    await waitFor(async () => (await toast.count()) === 0, 'toast CV menghilang', 9000);
+  });
+
+  await step('cv: Muat contoh memulihkan data contoh & bisa di-undo', async () => {
+    await page.locator('.preview-toolbar').getByRole('button', { name: 'Muat contoh' }).click();
+    await waitValue(page.locator('#cv-full-name'), 'Raka Pratama', 'nama contoh CV');
+    await waitText(page.locator('.cv__name'), 'Raka Pratama', 'pratinjau contoh CV');
+    assert.ok(await page.locator('.sample-banner').isVisible());
+    await page.locator('.toast').getByRole('button', { name: 'Urungkan' }).click();
+    await waitValue(page.locator('#cv-full-name'), 'Raka Uji', 'data sebelumnya dipulihkan via undo CV');
+    await waitFor(async () => (await page.locator('.toast').count()) === 0, 'toast CV hilang', 9000);
+  });
+
+  await step('cv: reload mempertahankan draf dari localStorage', async () => {
+    await page.locator('#cv-full-name').fill('Raka Persisten');
+    await waitCvDraft((value) => value.personal?.fullName === 'Raka Persisten', 'draf CV persisten tersimpan');
+    await waitSaved();
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForSelector('#cv-form');
+    await waitValue(page.locator('#cv-full-name'), 'Raka Persisten', 'nama bertahan setelah reload CV');
+    assert.equal(await page.locator('.sample-banner').count(), 0);
+    await waitText(page.locator('.cv__name'), 'Raka Persisten', 'pratinjau CV bertahan setelah reload');
+    assert.equal(await page.locator('#cv-experiences .cv-entry').count(), 2);
+  });
+
+  await step('cv cetak: media print hanya menampilkan dokumen CV', async () => {
+    await page.emulateMedia({ media: 'print' });
+    const displays = await page.evaluate(() => {
+      const read = (selector) => {
+        const el = document.querySelector(selector);
+        return el ? getComputedStyle(el).display : null;
+      };
+      return {
+        header: read('.site-header'),
+        ticker: read('.ticker'),
+        footer: read('.site-footer'),
+        form: read('.form-col'),
+        intro: read('.tool-intro'),
+        mobileActions: read('.mobile-actions'),
+        preview: read('.preview-col'),
+        doc: read('#cv-preview'),
+      };
+    });
+    assert.equal(displays.header, 'none');
+    assert.equal(displays.ticker, 'none');
+    assert.equal(displays.footer, 'none');
+    assert.equal(displays.form, 'none');
+    assert.equal(displays.intro, 'none');
+    assert.equal(displays.mobileActions, 'none');
+    assert.equal(displays.preview, 'block');
+    assert.equal(displays.doc, 'block');
+    await screenshot('18-cv-print-preview.png', { fullPage: true });
+    await page.emulateMedia({ media: 'screen' });
+  });
+
+  await step('cv mobile: tanpa overflow, bottom bar tampil, tautan pratinjau bekerja', async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await assertNoHorizontalOverflow('cv mobile');
+    const mobileActions = page.locator('.mobile-actions');
+    assert.equal(await mobileActions.evaluate((el) => getComputedStyle(el).display), 'flex');
+    assert.ok(await mobileActions.getByRole('link', { name: 'Lihat pratinjau' }).isVisible());
+    await screenshot('19-cv-mobile.png', { fullPage: true });
+    await mobileActions.getByRole('link', { name: 'Lihat pratinjau' }).click();
+    await waitFor(
+      async () => (await page.evaluate(() => window.location.hash)) === '#cv-preview',
+      'hash pratinjau CV',
+    );
+    await page.setViewportSize({ width: 1440, height: 1000 });
+  });
+
   /* ------------------------------ /privasi ------------------------------ */
   await step('privasi: 8 bagian, kunci storage faktual, tanpa link hotlink', async () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
@@ -834,6 +1058,7 @@ try {
     assert.match(bodyText, /fakturin\.invoice\.v1/);
     assert.match(bodyText, /mintools\.penawaran\.draft\.v1/);
     assert.match(bodyText, /mintools\.kwitansi\.draft\.v1/);
+    assert.match(bodyText, /mintools\.cv\.draft\.v1/);
     assert.match(bodyText, /tanpa hotlink/);
     assert.match(bodyText, /tidak memasang cookie pelacak/);
     assert.equal(await page.locator('.legal a[href^="http"]').count(), 0);
@@ -847,6 +1072,7 @@ try {
     const response = await page.goto(`${BASE_URL}/tidak-ada-halaman`, { waitUntil: 'networkidle' });
     assert.equal(response.status(), 404);
     assert.match(await textOf(page.locator('h1')), /Nggak ketemu\./i);
+    assert.equal(await page.locator('.legal__back a[href="/cv"]').count(), 1);
   });
 
   await step('nol request eksternal dan nol error konsol/halaman', async () => {

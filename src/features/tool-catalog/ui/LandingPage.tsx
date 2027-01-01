@@ -11,9 +11,10 @@ const FAQ_ITEMS: readonly { question: string; answer: ReactNode }[] = [
     answer: (
       <p>
          mintools adalah kumpulan alat bantu rapi yang jalan di browser untuk siapa saja—pekerja
-         lepas, usaha kecil, pelajar, tim, sampai kebutuhan harian. Alat yang sudah live adalah{' '}
-         <strong>Fakturin Invoice</strong>, <strong>Surat Penawaran</strong>, dan{' '}
-         <strong>Kwitansi</strong>—semuanya lokal-first dan bisa dipakai gratis.
+         lepas, usaha kecil, pelajar, fresh graduate, profesional, tim, sampai kebutuhan harian.
+         Alat yang sudah live adalah <strong>Fakturin Invoice</strong>,{' '}
+         <strong>Surat Penawaran</strong>, <strong>Kwitansi</strong>, dan <strong>CV</strong>
+         —semuanya lokal-first dan bisa dipakai gratis.
       </p>
     ),
   },
@@ -30,9 +31,10 @@ const FAQ_ITEMS: readonly { question: string; answer: ReactNode }[] = [
     question: 'Apakah datanya aman?',
     answer: (
       <p>
-        Data yang kamu isi—nama, kontak, item, dan nomor rekening—disimpan di penyimpanan browser
-        perangkatmu dan tidak dikirim ke server mintools. Karena itu, kalau memakai komputer
-        bersama, jangan tinggalkan datanya dan bersihkan data browser kalau perlu.
+         Data yang kamu isi—nama, kontak, item, nomor rekening, sampai riwayat kerja dan pendidikan
+         untuk CV—disimpan di penyimpanan browser perangkatmu dan tidak dikirim ke server mintools.
+         Karena itu, kalau memakai komputer bersama, jangan tinggalkan datanya dan bersihkan data
+         browser kalau perlu.
       </p>
     ),
   },
@@ -70,9 +72,9 @@ const FAQ_ITEMS: readonly { question: string; answer: ReactNode }[] = [
     question: 'Apakah datanya bisa dipakai di perangkat lain?',
     answer: (
       <p>
-         Draf invoice, surat penawaran, dan kwitansi tersimpan per browser dan perangkat, jadi tidak
-         otomatis pindah perangkat atau muncul di mode penyamaran. Sinkronisasi lewat akun opsional
-         masih direncanakan; fitur inti akan tetap bisa dipakai tanpa login.
+         Draf invoice, surat penawaran, kwitansi, dan CV tersimpan per browser dan perangkat, jadi
+         tidak otomatis pindah perangkat atau muncul di mode penyamaran. Sinkronisasi lewat akun
+         opsional masih direncanakan; fitur inti akan tetap bisa dipakai tanpa login.
       </p>
     ),
   },
@@ -102,7 +104,7 @@ const PRINCIPLES = [
     glyph: 'Save',
     badge: { label: 'Auto', tone: 'yellow' },
     title: 'Tersimpan otomatis.',
-    body: 'Draf invoice, surat penawaran, dan kwitansi disimpan di browser. Salah ketik atau belum selesai? Tinggal lanjut nanti.',
+    body: 'Draf invoice, surat penawaran, kwitansi, dan CV disimpan di browser. Salah ketik atau belum selesai? Tinggal lanjut nanti.',
   },
   {
     num: '03',
@@ -110,7 +112,7 @@ const PRINCIPLES = [
     glyph: 'lock',
     badge: { label: 'Privat', tone: 'yellow' },
     title: 'Data tetap di perangkatmu.',
-    body: 'Data invoice, penawaran, dan kwitansi nggak dikirim ke server. Nggak ada akun, nggak ada pelacak.',
+    body: 'Data invoice, penawaran, kwitansi, dan CV nggak dikirim ke server. Nggak ada akun, nggak ada pelacak.',
   },
   {
     num: '04',
@@ -138,9 +140,10 @@ export function LandingPage() {
             </h1>
             <p className="hero__lead">
               mintools mengumpulkan alat bantu kecil yang jalan di browser untuk siapa saja—pekerja
-               lepas, usaha kecil, pelajar, tim, sampai kebutuhan harian. Mulai dari Fakturin Invoice,
-               Surat Penawaran, dan Kwitansi: bikin invoice, penawaran, serta kwitansi profesional
-               dalam hitungan menit, langsung dari browser—gratis, tanpa daftar, dan datamu tetap di
+               lepas, usaha kecil, pelajar, fresh graduate, profesional, tim, sampai kebutuhan
+               harian. Mulai dari Fakturin Invoice, Surat Penawaran, Kwitansi, dan CV: bikin
+               invoice, penawaran, kwitansi, sampai riwayat hidup yang rapi dan profesional dalam
+               hitungan menit, langsung dari browser—gratis, tanpa daftar, dan datamu tetap di
                perangkatmu.
             </p>
             <div className="hero__actions">
@@ -157,7 +160,7 @@ export function LandingPage() {
                 <span className="check-dot" aria-hidden="true">
                   ✓
                 </span>
-                Fakturin, Surat Penawaran &amp; Kwitansi sudah live
+                Fakturin, Surat Penawaran, Kwitansi &amp; CV sudah live
               </li>
               <li>
                 <span className="check-dot" aria-hidden="true">
@@ -274,9 +277,9 @@ export function LandingPage() {
               <br />
               Banyak beres.
             </h2>
-            <p className="chapter__script">mulai dari invoice, penawaran &amp; kwitansi.</p>
+            <p className="chapter__script">mulai dari invoice sampai CV.</p>
             <p className="chapter__lead">
-              Fakturin Invoice, Surat Penawaran, dan Kwitansi sudah live dan gratis untuk siapa
+              Fakturin Invoice, Surat Penawaran, Kwitansi, dan CV sudah live dan gratis untuk siapa
               saja. Semuanya dibuat dengan prinsip yang sama: rapi, lokal-first, tanpa ribet.
             </p>
           </header>

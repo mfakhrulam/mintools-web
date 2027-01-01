@@ -4,7 +4,7 @@ import { PrivacyPolicyPage } from '@/features/privacy-policy';
 export const metadata: Metadata = {
   title: 'Kebijakan Privasi',
   description:
-    'Kebijakan privasi mintools: draf invoice Fakturin tersimpan di browser perangkatmu, tanpa akun, tanpa cookie pelacak, tanpa request eksternal.',
+    'Kebijakan privasi mintools: draf invoice Fakturin, Surat Penawaran, Kwitansi, dan CV tersimpan di browser perangkatmu, tanpa akun, tanpa cookie pelacak, tanpa request eksternal.',
 };
 
 /** Route tipis: hanya memanggil feature screen. */

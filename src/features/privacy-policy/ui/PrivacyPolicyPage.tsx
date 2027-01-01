@@ -12,15 +12,15 @@ export function PrivacyPolicyPage() {
           Terakhir diperbarui: <time dateTime="2027-01-01">1 Januari 2027</time>
         </p>
         <p className="legal__lead">
-          Data yang kamu isi di Fakturin Invoice, Surat Penawaran, dan Kwitansi tetap di browser
-          perangkatmu. Saat ini mintools belum punya akun, tidak memasang cookie pelacak, dan tidak
-          mengirim data dokumenmu ke server.
+          Data yang kamu isi di Fakturin Invoice, Surat Penawaran, Kwitansi, dan CV tetap di
+          browser perangkatmu. Saat ini mintools belum punya akun, tidak memasang cookie pelacak,
+          dan tidak mengirim data dokumenmu ke server.
         </p>
       </div>
 
       <div className="legal__body">
         <section>
-          <h2>1. Data yang kamu masukkan ke invoice, surat penawaran, dan kwitansi</h2>
+          <h2>1. Data yang kamu masukkan ke invoice, surat penawaran, kwitansi, dan CV</h2>
           <p>
             Saat memakai Fakturin Invoice, kamu bisa mengisi nama, nama usaha, email, nomor telepon,
             alamat, data klien, rincian item, harga, diskon, pajak, informasi rekening, dan catatan.
@@ -28,9 +28,13 @@ export function PrivacyPolicyPage() {
             tanggal terbit, masa berlaku, rincian item, harga, diskon, pajak, syarat &amp; ketentuan,
             dan catatan. Saat memakai Kwitansi, kamu bisa mengisi nomor, tanggal terima, nama
             pembayar, jumlah uang, keperluan pembayaran, metode dan detail pembayaran, referensi
-            invoice, tempat, nama dan jabatan penerima, serta catatan. Data tersebut kamu masukkan
-            sendiri dan kamu tentukan siapa yang menerimanya lewat PDF atau salinan dokumen yang
-            kamu kirim.
+            invoice, tempat, nama dan jabatan penerima, serta catatan. Saat memakai CV, kamu bisa
+            mengisi nama lengkap, headline, email, telepon, kota/domisili, tautan portofolio atau
+            LinkedIn, ringkasan profil, riwayat pengalaman kerja (posisi, perusahaan, lokasi, bulan
+            mulai/selesai, poin pencapaian), riwayat pendidikan (jenjang &amp; jurusan, institusi,
+            lokasi, bulan mulai/selesai, keterangan), keahlian, bahasa, serta sertifikasi dan
+            penghargaan. Data tersebut kamu masukkan sendiri dan kamu tentukan siapa yang
+            menerimanya lewat PDF atau salinan dokumen yang kamu kirim.
           </p>
         </section>
 
@@ -39,9 +43,10 @@ export function PrivacyPolicyPage() {
           <p>
             Data invoice disimpan di <em>local storage</em> browser dengan kunci{' '}
             <code>fakturin.invoice.draft.v2</code>, draf Surat Penawaran disimpan dengan kunci{' '}
-            <code>mintools.penawaran.draft.v1</code>, dan draf Kwitansi disimpan dengan kunci{' '}
-            <code>mintools.kwitansi.draft.v1</code>, di perangkat yang kamu pakai. Data ini tidak
-            dikirim ke server mintools dan tidak bisa kami lihat. Draf invoice dari kunci versi lama{' '}
+            <code>mintools.penawaran.draft.v1</code>, draf Kwitansi disimpan dengan kunci{' '}
+            <code>mintools.kwitansi.draft.v1</code>, dan draf CV disimpan dengan kunci{' '}
+            <code>mintools.cv.draft.v1</code>, di perangkat yang kamu pakai. Data ini tidak dikirim
+            ke server mintools dan tidak bisa kami lihat. Draf invoice dari kunci versi lama{' '}
             <code>fakturin.invoice.v1</code> dibaca otomatis lalu ditulis ulang ke kunci baru, juga
             tanpa dikirim ke mana pun. Karena tersimpan per browser dan perangkat, datamu tidak
             otomatis tersedia di browser atau perangkat lain.
@@ -56,7 +61,7 @@ export function PrivacyPolicyPage() {
         <section>
           <h2>3. Akun, sinkronisasi, dan fitur mendatang</h2>
           <p>
-            Fakturin Invoice, Surat Penawaran, dan Kwitansi versi ini dapat dipakai penuh tanpa
+            Fakturin Invoice, Surat Penawaran, Kwitansi, dan CV versi ini dapat dipakai penuh tanpa
             akun. Belum ada login, formulir daftar minat, atau sinkronisasi ke server.
             Halaman-halaman ini tidak memanggil API mintools; semua fitur inti berjalan di browser.
           </p>
@@ -90,10 +95,12 @@ export function PrivacyPolicyPage() {
           <h2>6. Keamanan dan batasan data</h2>
           <p>
             Data yang tersimpan di browser mengikuti keamanan perangkat dan browser yang kamu pakai.
-            Jangan memasukkan informasi yang tidak perlu ke invoice, surat penawaran, atau kwitansi,
-            seperti password, PIN, nomor kartu kredit, atau data pribadi sensitif lainnya. Invoice
-            Fakturin, Surat Penawaran, dan Kwitansi adalah dokumen komersial, bukan pengganti faktur
-            pajak atau dokumen resmi lain yang diatur khusus.
+            Jangan memasukkan informasi yang tidak perlu ke invoice, surat penawaran, kwitansi, atau
+            CV, seperti password, PIN, nomor kartu kredit, NIK, atau data pribadi sensitif lainnya.
+            Perhatikan bahwa CV berisi data pribadi—nama, kontak, riwayat pekerjaan, dan
+            pendidikan—jadi isi seperlunya dan periksa lagi sebelum dikirim ke pihak lain. Invoice
+            Fakturin, Surat Penawaran, Kwitansi, dan CV adalah dokumen yang kamu susun sendiri,
+            bukan pengganti faktur pajak atau dokumen resmi lain yang diatur khusus.
           </p>
         </section>
 
@@ -130,6 +137,10 @@ export function PrivacyPolicyPage() {
         </ButtonLink>
         <ButtonLink href="/kwitansi" variant="ink">
           Bikin kwitansi
+          <Icon name="arrow-right" size={17} />
+        </ButtonLink>
+        <ButtonLink href="/cv" variant="ink">
+          Bikin CV
           <Icon name="arrow-right" size={17} />
         </ButtonLink>
       </div>

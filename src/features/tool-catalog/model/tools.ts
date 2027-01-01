@@ -18,6 +18,11 @@ export const TOOL_CATEGORIES = [
     blurb:
       'Bikin, rapikan, dan cetak dokumen kerja sehari-hari—dari invoice sampai surat penawaran dan kwitansi.',
   },
+  {
+    id: 'karier',
+    label: 'Karier',
+    blurb: 'Susun CV dan dokumen melamar kerja yang rapi, jelas, dan siap dikirim.',
+  },
 ] as const satisfies readonly ToolCategory[];
 
 /** Id kategori diturunkan dari registry, jadi menambah kategori otomatis memperluas union ini. */
@@ -38,7 +43,7 @@ export interface CatalogTool {
   ctaLabel?: string;
 }
 
-/** Katalog statis (konten, bukan data server). Fakturin, Surat Penawaran, & Kwitansi live. */
+/** Katalog statis (konten, bukan data server). Fakturin, Surat Penawaran, Kwitansi, & CV live. */
 export const CATALOG_TOOLS: readonly CatalogTool[] = [
   {
     id: 'fakturin-invoice',
@@ -84,6 +89,21 @@ export const CATALOG_TOOLS: readonly CatalogTool[] = [
     glyph: 'Kw',
     href: '/kwitansi',
     ctaLabel: 'Buka Kwitansi',
+  },
+  {
+    id: 'cv',
+    index: '04',
+    name: 'CV',
+    kicker: 'Daftar riwayat hidup · status live',
+    description:
+      'Susun CV satu kolom yang bersih dan mudah dibaca mesin—pengalaman kerja, pendidikan, keahlian, bahasa, dan sertifikasi—siap dikirim ke perekrut.',
+    bullets: ['Satu kolom, ramah ATS', 'Pengalaman & pendidikan berulang', 'Pratinjau A4 & simpan PDF'],
+    status: 'live',
+    category: 'karier',
+    artTone: 'orange',
+    glyph: 'CV',
+    href: '/cv',
+    ctaLabel: 'Buka CV',
   },
 ];
 

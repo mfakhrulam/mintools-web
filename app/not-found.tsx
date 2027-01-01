@@ -9,7 +9,7 @@ export default function NotFound() {
         <p className="script">mungkin salah ketik alamat.</p>
         <p className="legal__lead">
           Halaman yang kamu cari tidak ada. Kembali ke beranda mintools atau langsung buka Fakturin
-          Invoice, Surat Penawaran, atau Kwitansi.
+          Invoice, Surat Penawaran, Kwitansi, atau CV.
         </p>
       </div>
       <div className="legal__back">
@@ -27,6 +27,10 @@ export default function NotFound() {
         </ButtonLink>
         <ButtonLink href="/kwitansi" variant="primary">
           Buka Kwitansi
+          <Icon name="arrow-right" size={17} />
+        </ButtonLink>
+        <ButtonLink href="/cv" variant="ink">
+          Buka CV
           <Icon name="arrow-right" size={17} />
         </ButtonLink>
       </div>

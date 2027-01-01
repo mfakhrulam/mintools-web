@@ -1,0 +1,82 @@
+/* Gaya feature cv-editor (CV).
+   Kerangka kartu form, panel pratinjau, dan toolbar memakai kelas bersama yang
+   didefinisikan invoice-editor.css supaya keempat tool konsisten. File ini hanya
+   menambah bagian khas CV: warna nomor bab, blok entri pengalaman/pendidikan,
+   centang "Masih bekerja", dan textarea daftar satu-entri-per-baris. */
+
+/* Warna nomor bab mengikuti urutan kartu (sama dengan invoice/penawaran/kwitansi). */
+#cv-form > .form-card:nth-of-type(1) .step-num { background: var(--color-accent-yellow); color: var(--color-ink); }
+#cv-form > .form-card:nth-of-type(2) .step-num { background: var(--color-accent-blue); color: var(--color-surface); }
+#cv-form > .form-card:nth-of-type(3) .step-num { background: var(--color-accent-magenta); color: var(--color-paper); }
+#cv-form > .form-card:nth-of-type(4) .step-num { background: var(--color-accent-orange); color: var(--color-ink); }
+#cv-form > .form-card:nth-of-type(5) .step-num { background: var(--color-accent-green); color: var(--color-ink); }
+
+/* ---------- entri berulang (pengalaman & pendidikan) ---------- */
+.cv-entries { display: grid; gap: 12px; }
+.cv-entry {
+  padding: 13px 13px 14px;
+  background: var(--color-surface);
+  border: 2.5px solid var(--color-ink);
+  box-shadow: 3px 3px 0 var(--color-ink);
+}
+.cv-entry__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.cv-entry__num {
+  font-family: var(--font-mono);
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+.cv-entry__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cv-entry .field label {
+  font-size: .59rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+  color: var(--color-ink);
+}
+.cv-entry input:not([type="checkbox"]),
+.cv-entry textarea { background: var(--color-paper); }
+.cv-entry input[type="month"] { min-height: 42px; }
+.cv-entry input:disabled { cursor: not-allowed; opacity: .5; }
+.cv-entry__highlights { margin-top: 2px; }
+
+/* Centang "Masih bekerja" / "Masih menempuh pendidikan". */
+.cv-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  margin-top: 6px;
+  font-size: .74rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.cv-check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-accent-blue);
+  cursor: pointer;
+}
+.cv-check input:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }
+
+/* Textarea daftar keahlian/bahasa/sertifikasi. */
+.cv-list-field + .cv-list-field { margin-top: 14px; }
+.cv-list-field textarea { min-height: 96px; }
+#cv-form .items-count { text-align: right; }
+
+@media (max-width: 640px) {
+  .cv-entry { padding: 12px 10px 12px; box-shadow: 2px 2px 0 var(--color-ink); }
+  .cv-entry__grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}

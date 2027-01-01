@@ -1,0 +1,87 @@
+/* Cetak / simpan PDF CV: halaman A4, satu kolom, hanya dokumen CV yang
+   tercetak. Aturan @page sama dengan invoice/penawaran/kwitansi; daftar elemen
+   yang disembunyikan mencakup shell, form, dan chrome pratinjau. */
+@page { size: A4; margin: 14mm 14mm 16mm; }
+
+@media print {
+  html, body { background: var(--color-paper) !important; }
+  html { scroll-behavior: auto; }
+  body { font-size: 10.5pt; }
+
+  .ticker,
+  .site-header,
+  .site-footer,
+  .mobile-actions,
+  .tool-intro,
+  .form-col,
+  .preview-head,
+  .preview-toolbar,
+  .toolbar-note,
+  .preview-hint,
+  .toast,
+  .skip-link,
+  .noscript-note,
+  .sample-banner { display: none !important; }
+
+  .container, .tool-shell, .tool-layout {
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: none !important;
+  }
+  .preview-col, .paper-wrap {
+    display: block !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    color: var(--color-ink) !important;
+  }
+
+  .doc {
+    display: block !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: var(--color-ink) !important;
+    font-family: var(--font-body) !important;
+    font-size: 10.5pt !important;
+    line-height: 1.5 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .cv__header { border-bottom: 2px solid var(--color-ink) !important; }
+  .cv__name { font-size: 21pt !important; line-height: 1.05 !important; color: var(--color-ink) !important; }
+  .cv__headline { color: var(--color-ink) !important; font-size: 10.5pt !important; }
+  .cv__contacts { color: var(--color-ink-soft) !important; font-size: 8.5pt !important; }
+  .cv__section { margin-top: 13pt !important; }
+  .cv__section-title {
+    border-bottom-color: var(--color-ink) !important;
+    color: var(--color-ink) !important;
+    font-size: 8pt !important;
+  }
+  .cv__entry-title { color: var(--color-ink) !important; font-size: 10.5pt !important; }
+  .cv__entry-sub { color: var(--color-ink-soft) !important; font-size: 9.5pt !important; }
+  .cv__entry-period { color: var(--color-ink-muted) !important; font-size: 8.5pt !important; }
+  .cv__summary, .cv__entry-desc, .cv__bullets, .cv__skills, .cv__inline-list { font-size: 9.5pt !important; }
+
+  /* Jangan memotong kepala atau satu entri di tengah halaman. */
+  .cv__header, .cv__section-title, .cv__entry, .cv__empty { break-inside: avoid; }
+  .cv__section-title { break-after: avoid; }
+  .cv__footer { margin-top: 16pt !important; padding-top: 10pt !important; }
+
+  a { color: inherit !important; text-decoration: none !important; }
+  .page-app { padding-bottom: 0 !important; }
+}

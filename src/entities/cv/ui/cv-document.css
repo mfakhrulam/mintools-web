@@ -1,0 +1,225 @@
+/* Dokumen CV A4 (entity-aware UI).
+   Kelas dasar `.doc*` (bingkai kertas, footer) berasal dari
+   `entities/invoice/ui/invoice-document.css` supaya bahasa visual
+   museum-zine-nya sama. Di sini bagian khas CV: satu kolom tanpa foto,
+   kepala nama + headline + kontak, bagian berjudul jelas, entri
+   pengalaman/pendidikan dengan periode di kanan, serta daftar keahlian.
+   Semua warna memakai token semantic. */
+
+.doc--cv {
+  min-height: 560px;
+  gap: 0;
+}
+
+/* ---------- kepala ---------- */
+.cv__header {
+  padding-bottom: 12px;
+  border-bottom: 2.5px solid var(--color-ink);
+}
+.cv__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.75em;
+  line-height: 1.02;
+  letter-spacing: -.01em;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.cv__name.is-placeholder {
+  font-family: var(--font-body);
+  font-size: 1.3em;
+  font-weight: 700;
+  color: var(--color-ink-faint);
+}
+.cv__headline {
+  margin: 6px 0 0;
+  font-size: 1em;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--color-accent-blue);
+  overflow-wrap: anywhere;
+}
+.cv__contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: .68em;
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+}
+.cv__contact {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- bagian ---------- */
+.cv__section {
+  margin-top: 16px;
+}
+.cv__section-title {
+  margin: 0 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1.5px solid var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: .66em;
+  font-weight: 700;
+  letter-spacing: .14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+.cv__summary {
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- entri pengalaman & pendidikan ---------- */
+.cv__entries {
+  display: block;
+}
+.cv__entry + .cv__entry {
+  margin-top: 11px;
+}
+.cv__entry-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+.cv__entry-main {
+  min-width: 0;
+}
+.cv__entry-title {
+  margin: 0;
+  font-size: .98em;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.cv__entry-sub {
+  margin: 1px 0 0;
+  font-size: .88em;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-ink-soft);
+  overflow-wrap: anywhere;
+}
+.cv__entry-period {
+  flex: none;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: .68em;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+.cv__bullets {
+  margin: 5px 0 0;
+  padding-left: 16px;
+  list-style: disc;
+}
+.cv__bullets li {
+  margin-top: 2px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.cv__bullets li:first-child {
+  margin-top: 0;
+}
+.cv__entry-desc {
+  margin: 4px 0 0;
+  font-size: .9em;
+  line-height: 1.5;
+  white-space: pre-line;
+  color: var(--color-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- daftar keahlian / bahasa ---------- */
+.cv__skills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cv__skills li {
+  position: relative;
+  padding-left: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.cv__skills li::before {
+  content: '';
+  position: absolute;
+  top: .52em;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  background: var(--color-accent-blue);
+}
+.cv__inline-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cv__inline-list li {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- keadaan kosong ---------- */
+.cv__empty {
+  margin-bottom: 14px;
+  padding: 12px 12px 11px;
+  background: var(--color-surface);
+  border: 2px dashed var(--color-ink-muted);
+}
+.cv__empty-title {
+  margin: 0;
+  font-size: .95em;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+.cv__empty-note {
+  margin: 3px 0 0;
+  font-size: .84em;
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+}
+
+.cv__footer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-rule-soft);
+}
+
+/* Layar sempit: periode turun ke bawah judul, daftar keahlian satu kolom. */
+@media (max-width: 640px) {
+  .cv__entry-head {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .cv__entry-period {
+    text-align: left;
+    white-space: normal;
+  }
+  .cv__skills {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
