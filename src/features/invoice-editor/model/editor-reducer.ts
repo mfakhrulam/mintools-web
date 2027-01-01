@@ -146,14 +146,23 @@ function limited(value: string | number, maxLength: number): string {
   return String(value).slice(0, maxLength);
 }
 
+/** Contoh data bukan lagi "contoh" begitu pengguna mengedit draf. */
+function markSampleEdited<T extends { sampleMode: boolean }>(draft: T, previous: T): T {
+  if (!draft.sampleMode || draft === previous) return draft;
+  return { ...draft, sampleMode: false };
+}
+
 function setDraftField(
   draft: InvoiceState,
   path: EditableFieldPath,
   value: string | number,
 ): InvoiceState {
   switch (path) {
-    case 'invoice.number':
-      return { ...draft, invoice: { ...draft.invoice, number: limited(value, 80) } };
+    case 'invoice.number': {
+      const number = limited(value, 80);
+      if (draft.invoice.number === number) return draft;
+      return { ...draft, invoice: { ...draft.invoice, number } };
+    }
     case 'invoice.issueDate': {
       const previous = draft.invoice;
       const nextIssue = typeof value === 'string' && isValidISODate(value) ? value : '';
@@ -170,34 +179,76 @@ function setDraftField(
       if (draft.invoice.dueDate === dueDate) return draft;
       return { ...draft, invoice: { ...draft.invoice, dueDate } };
     }
-    case 'from.name':
-      return { ...draft, from: { ...draft.from, name: limited(value, 120) } };
-    case 'from.email':
-      return { ...draft, from: { ...draft.from, email: limited(value, 160) } };
-    case 'from.phone':
-      return { ...draft, from: { ...draft.from, phone: limited(value, 60) } };
-    case 'from.address':
-      return { ...draft, from: { ...draft.from, address: limited(value, 400) } };
-    case 'to.name':
-      return { ...draft, to: { ...draft.to, name: limited(value, 120) } };
-    case 'to.email':
-      return { ...draft, to: { ...draft.to, email: limited(value, 160) } };
-    case 'to.address':
-      return { ...draft, to: { ...draft.to, address: limited(value, 400) } };
-    case 'discount':
-      return { ...draft, discount: clamp(nonNegative(value), 0, MAX_AMOUNT) };
-    case 'taxLabel':
-      return { ...draft, taxLabel: limited(value, 30) };
-    case 'taxRate':
-      return { ...draft, taxRate: clamp(nonNegative(value), 0, 100) };
-    case 'payment.bank':
-      return { ...draft, payment: { ...draft.payment, bank: limited(value, 80) } };
-    case 'payment.accountName':
-      return { ...draft, payment: { ...draft.payment, accountName: limited(value, 120) } };
-    case 'payment.accountNumber':
-      return { ...draft, payment: { ...draft.payment, accountNumber: limited(value, 80) } };
-    case 'notes':
-      return { ...draft, notes: limited(value, 1500) };
+    case 'from.name': {
+      const name = limited(value, 120);
+      if (draft.from.name === name) return draft;
+      return { ...draft, from: { ...draft.from, name } };
+    }
+    case 'from.email': {
+      const email = limited(value, 160);
+      if (draft.from.email === email) return draft;
+      return { ...draft, from: { ...draft.from, email } };
+    }
+    case 'from.phone': {
+      const phone = limited(value, 60);
+      if (draft.from.phone === phone) return draft;
+      return { ...draft, from: { ...draft.from, phone } };
+    }
+    case 'from.address': {
+      const address = limited(value, 400);
+      if (draft.from.address === address) return draft;
+      return { ...draft, from: { ...draft.from, address } };
+    }
+    case 'to.name': {
+      const name = limited(value, 120);
+      if (draft.to.name === name) return draft;
+      return { ...draft, to: { ...draft.to, name } };
+    }
+    case 'to.email': {
+      const email = limited(value, 160);
+      if (draft.to.email === email) return draft;
+      return { ...draft, to: { ...draft.to, email } };
+    }
+    case 'to.address': {
+      const address = limited(value, 400);
+      if (draft.to.address === address) return draft;
+      return { ...draft, to: { ...draft.to, address } };
+    }
+    case 'discount': {
+      const discount = clamp(nonNegative(value), 0, MAX_AMOUNT);
+      if (draft.discount === discount) return draft;
+      return { ...draft, discount };
+    }
+    case 'taxLabel': {
+      const taxLabel = limited(value, 30);
+      if (draft.taxLabel === taxLabel) return draft;
+      return { ...draft, taxLabel };
+    }
+    case 'taxRate': {
+      const taxRate = clamp(nonNegative(value), 0, 100);
+      if (draft.taxRate === taxRate) return draft;
+      return { ...draft, taxRate };
+    }
+    case 'payment.bank': {
+      const bank = limited(value, 80);
+      if (draft.payment.bank === bank) return draft;
+      return { ...draft, payment: { ...draft.payment, bank } };
+    }
+    case 'payment.accountName': {
+      const accountName = limited(value, 120);
+      if (draft.payment.accountName === accountName) return draft;
+      return { ...draft, payment: { ...draft.payment, accountName } };
+    }
+    case 'payment.accountNumber': {
+      const accountNumber = limited(value, 80);
+      if (draft.payment.accountNumber === accountNumber) return draft;
+      return { ...draft, payment: { ...draft.payment, accountNumber } };
+    }
+    case 'notes': {
+      const notes = limited(value, 1500);
+      if (draft.notes === notes) return draft;
+      return { ...draft, notes };
+    }
     default:
       return draft;
   }
@@ -209,15 +260,22 @@ function setDraftItemField(
   field: ItemField,
   value: string | number,
 ): InvoiceState {
-  let found = false;
-  const items = draft.items.map((item) => {
-    if (item.id !== id) return item;
-    found = true;
-    if (field === 'description') return { ...item, description: limited(value, 300) };
-    if (field === 'qty') return { ...item, qty: clamp(nonNegative(value), 0, MAX_QTY) };
-    return { ...item, unitPrice: clamp(nonNegative(value), 0, MAX_AMOUNT) };
-  });
-  return found ? { ...draft, items } : draft;
+  const item = draft.items.find((candidate) => candidate.id === id);
+  if (!item) return draft;
+
+  let nextItem: InvoiceItem;
+  if (field === 'description') {
+    const description = limited(value, 300);
+    nextItem = item.description === description ? item : { ...item, description };
+  } else if (field === 'qty') {
+    const qty = clamp(nonNegative(value), 0, MAX_QTY);
+    nextItem = item.qty === qty ? item : { ...item, qty };
+  } else {
+    const unitPrice = clamp(nonNegative(value), 0, MAX_AMOUNT);
+    nextItem = item.unitPrice === unitPrice ? item : { ...item, unitPrice };
+  }
+  if (nextItem === item) return draft;
+  return { ...draft, items: draft.items.map((candidate) => (candidate.id === id ? nextItem : candidate)) };
 }
 
 /* --------------------------------- reducer --------------------------------- */
@@ -237,17 +295,20 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return state.undo ? { ...state, undo: null } : state;
     case 'invoice/set-field': {
       const draft = setDraftField(state.draft, action.path, action.value);
-      if (draft === state.draft && state.undo === null) return state;
-      return { draft, undo: null };
+      const next = markSampleEdited(draft, state.draft);
+      if (next === state.draft && state.undo === null) return state;
+      return { draft: next, undo: null };
     }
     case 'invoice/set-item-field': {
       const draft = setDraftItemField(state.draft, action.id, action.field, action.value);
-      if (draft === state.draft && state.undo === null) return state;
-      return { draft, undo: null };
+      const next = markSampleEdited(draft, state.draft);
+      if (next === state.draft && state.undo === null) return state;
+      return { draft: next, undo: null };
     }
     case 'invoice/add-item': {
       if (state.draft.items.length >= MAX_ITEMS) return state;
-      return { draft: { ...state.draft, items: [...state.draft.items, action.item] }, undo: null };
+      const draft = { ...state.draft, items: [...state.draft.items, action.item] };
+      return { draft: markSampleEdited(draft, state.draft), undo: null };
     }
     case 'invoice/remove-item': {
       if (!state.draft.items.some((item) => item.id === action.id)) return state;
@@ -255,30 +316,31 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
         state.draft.items.length <= 1
           ? [action.replacement ?? newItem()]
           : state.draft.items.filter((item) => item.id !== action.id);
-      return { draft: { ...state.draft, items: nextItems }, undo: null };
+      const draft = { ...state.draft, items: nextItems };
+      return { draft: markSampleEdited(draft, state.draft), undo: null };
     }
     case 'invoice/apply-tax-preset': {
       const rate = clamp(nonNegative(action.rate), 0, 100);
       const taxLabel = rate > 0 ? 'PPN' : state.draft.taxLabel;
-      return { draft: { ...state.draft, taxRate: rate, taxLabel }, undo: null };
+      const draft = { ...state.draft, taxRate: rate, taxLabel };
+      return { draft: markSampleEdited(draft, state.draft), undo: null };
     }
     case 'invoice/fill-default-number': {
       if (state.draft.invoice.number.trim() !== '') {
         return state.undo ? { draft: state.draft, undo: null } : state;
       }
-      return {
-        draft: {
-          ...state.draft,
-          invoice: { ...state.draft.invoice, number: action.fallback },
-        },
-        undo: null,
+      const draft = {
+        ...state.draft,
+        invoice: { ...state.draft.invoice, number: action.fallback },
       };
+      return { draft: markSampleEdited(draft, state.draft), undo: null };
     }
     case 'invoice/fill-default-tax-label': {
       if (state.draft.taxLabel.trim() !== '') {
         return state.undo ? { draft: state.draft, undo: null } : state;
       }
-      return { draft: { ...state.draft, taxLabel: 'PPN' }, undo: null };
+      const draft = { ...state.draft, taxLabel: 'PPN' };
+      return { draft: markSampleEdited(draft, state.draft), undo: null };
     }
     case 'invoice/start-new':
     case 'invoice/load-sample':

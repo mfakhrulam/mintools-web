@@ -211,4 +211,64 @@ describe('editorReducer', () => {
     expect(hydrated.draft).toBe(fresh);
     expect(hydrated.undo).toBeNull();
   });
+
+  it('edit dari contoh mematikan banner contoh dan mulai baru menaikkan nomor', () => {
+    const sampleNow = new Date(2027, 0, 5, 9, 30);
+    const sample = createEditorState(createSampleState(sampleNow));
+    expect(sample.draft.sampleMode).toBe(true);
+    expect(sample.draft.invoice.number).toBe('INV-2027-0001');
+
+    const edited = editorReducer(sample, setFieldAction('from.name', 'Raka QA'));
+    // Banner "Ini contoh data" digambar dari sampleMode, jadi false berarti hilang.
+    expect(edited.draft.sampleMode).toBe(false);
+    expect(edited.draft.from.name).toBe('Raka QA');
+
+    const startNewAction = createStartNewAction(edited, sampleNow);
+    expect(startNewAction.type).toBe('invoice/start-new');
+    if (startNewAction.type !== 'invoice/start-new') throw new Error('aksi tak terduga');
+    expect(startNewAction.next.invoice.number).toBe('INV-2027-0002');
+    expect(startNewAction.message).toBe('Invoice baru dibuat. Nomor invoice sudah dinaikkan.');
+
+    const started = editorReducer(edited, startNewAction);
+    expect(started.draft.invoice.number).toBe('INV-2027-0002');
+    expect(started.draft.from.name).toBe('');
+
+    // Undo mengembalikan draf yang sudah diedit, bukan contoh lagi.
+    const undone = editorReducer(started, undoAction());
+    expect(undone.draft).toBe(edited.draft);
+    expect(undone.draft.sampleMode).toBe(false);
+
+    // Mulai baru langsung dari contoh tetap 0001; undo mengembalikan contoh.
+    const direct = editorReducer(sample, createStartNewAction(sample, sampleNow));
+    expect(direct.draft.invoice.number).toBe('INV-2027-0001');
+    expect(direct.draft.sampleMode).toBe(false);
+    const restored = editorReducer(direct, undoAction());
+    expect(restored.draft).toBe(sample.draft);
+    expect(restored.draft.sampleMode).toBe(true);
+  });
+
+  it('setiap aksi edit dari contoh menetapkan sampleMode false', () => {
+    const sampleNow = new Date(2027, 0, 5, 9, 30);
+    const sample = createEditorState(createSampleState(sampleNow));
+    const itemId = sample.draft.items[0].id;
+
+    const edited = [
+      ['set-field', editorReducer(sample, setFieldAction('from.name', 'Uji'))],
+      ['set-item-field', editorReducer(sample, setItemFieldAction(itemId, 'description', 'Uji'))],
+      ['add-item', editorReducer(sample, addItemAction(newItem()))],
+      ['remove-item', editorReducer(sample, removeItemAction(sample.draft, itemId))],
+      ['apply-tax-preset', editorReducer(sample, applyTaxPresetAction(0))],
+    ] as const;
+    for (const [label, next] of edited) {
+      expect(next.draft.sampleMode, label).toBe(false);
+    }
+
+    const blank = createEditorState({
+      ...createSampleState(sampleNow),
+      invoice: { ...createSampleState(sampleNow).invoice, number: '' },
+      taxLabel: '',
+    });
+    expect(editorReducer(blank, fillDefaultNumberAction(sampleNow)).draft.sampleMode).toBe(false);
+    expect(editorReducer(blank, fillDefaultTaxLabelAction()).draft.sampleMode).toBe(false);
+  });
 });
