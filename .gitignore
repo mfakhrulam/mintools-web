@@ -1,0 +1,29 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# production / testing
+/coverage
+/playwright-report
+/test-results
+/test-output
+/.tmp-edge-*
+
+# local env files (contoh tetap dikomit)
+.env*.local
+.env
+
+# npm cache lokal (dipakai di sandbox ini)
+/.npm-cache
+
+# logs & OS
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db

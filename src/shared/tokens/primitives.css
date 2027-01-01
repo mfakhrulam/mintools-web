@@ -1,0 +1,80 @@
+/* ==========================================================================
+   TIER 1 — PRIMITIVE TOKENS
+   Nilai mentah palet museum-zine, keluarga font, skala, dan gerak.
+   JANGAN dipakai langsung oleh komponen. Konsumsi lewat semantic/component.
+   ========================================================================== */
+
+:root {
+  /* ---- palet museum-zine (dari prototipe Fakturin) ---- */
+  --palette-cream: #fff5dd;
+  --palette-cream-deep: #fbebc8;
+  --palette-paper: #ffffff;
+  --palette-ink: #111111;
+  --palette-ink-black: #000000;
+  --palette-ink-soft: #2a2620;
+  --palette-ink-muted: #4f493d;
+  --palette-stone-600: #6b6252;
+  --palette-stone-500: #7b705c;
+  --palette-stone-400: #7a7262;
+  --palette-sand-200: #e8dfc8;
+  --palette-field-cream: #fff9e9;
+  --palette-field-pink: #fff1fa;
+  --palette-billto: #f5f1e8;
+  --palette-yellow: #f4f242;
+  --palette-yellow-bright: #ffff72;
+  --palette-blue: #0000f4;
+  --palette-green: #64a852;
+  --palette-green-deep: #4a8f3d;
+  --palette-magenta: #b82297;
+  --palette-magenta-deep: #a11b85;
+  --palette-orange: #d35b2b;
+
+  /* triplet RGB untuk turunan transparan (rules, overlay) */
+  --palette-ink-rgb: 17 17 17;
+  --palette-cream-rgb: 255 245 221;
+
+  /* ---- keluarga font ----
+     --font-archivo-black, --font-permanent-marker, --font-manrope, dan
+     --font-jetbrains-mono diisi oleh next/font/local di app/layout.tsx. */
+  --font-primitive-display: var(--font-archivo-black), "Arial Black", Impact, sans-serif;
+  --font-primitive-script: var(--font-permanent-marker), "Comic Sans MS", cursive;
+  --font-primitive-body: var(--font-manrope), "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-primitive-mono: var(--font-jetbrains-mono), ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+
+  /* ---- skala spasi (4px base) ---- */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* ---- radius: gaya museum-zine = sudut tegas ---- */
+  --radius-none: 0;
+  --radius-full: 999px;
+
+  /* ---- ketebalan garis ---- */
+  --border-1: 1px;
+  --border-2: 2px;
+  --border-3: 3px;
+
+  /* ---- gerak ---- */
+  --duration-fast: 0.12s;
+  --duration-base: 0.18s;
+  --duration-flash: 0.35s;
+  --ease-out: ease;
+
+  /* ---- z-index ---- */
+  --z-base: 1;
+  --z-sticky-header: 50;
+  --z-ticker: 55;
+  --z-mobile-bar: 60;
+  --z-toast: 90;
+  --z-skip-link: 200;
+}

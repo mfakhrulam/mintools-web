@@ -1,0 +1,174 @@
+import type { InvoiceState, InvoiceTotals } from '@/entities/invoice';
+import { Button, Icon } from '@/shared/ui/atoms';
+import { LabeledInput, LabeledTextarea } from '@/shared/ui/molecules';
+import type { InvoiceEditorActions } from '../model';
+import { ItemsSection } from './ItemsSection';
+import { PaymentSection } from './PaymentSection';
+import { TaxSection } from './TaxSection';
+
+export interface InvoiceFormProps {
+  invoice: InvoiceState;
+  totals: InvoiceTotals;
+  actions: InvoiceEditorActions;
+}
+
+/** Domain organism: formulir invoice 6 bab. State & persistensi milik hook induk. */
+export function InvoiceForm({ invoice, totals, actions }: InvoiceFormProps) {
+  const { from, to, invoice: info } = invoice;
+
+  return (
+    <form id="invoice-form" autoComplete="off" noValidate onSubmit={(event) => event.preventDefault()}>
+      <section className="form-card" aria-labelledby="card-info-title">
+        <h3 className="form-card__title" id="card-info-title">
+          <span className="step-num" aria-hidden="true">
+            1
+          </span>
+          Info invoice
+        </h3>
+        <div className="field-grid field-grid--invoice">
+          <LabeledInput
+            id="invoice-number"
+            label="Nomor invoice"
+            type="text"
+            maxLength={80}
+            placeholder="INV-2026-0001"
+            spellCheck={false}
+            value={info.number}
+            onChange={(event) => actions.setField('invoice.number', event.target.value)}
+            onBlur={actions.fillDefaultNumber}
+          />
+          <LabeledInput
+            id="issue-date"
+            label="Tanggal terbit"
+            type="date"
+            value={info.issueDate}
+            onChange={(event) => actions.setField('invoice.issueDate', event.target.value)}
+          />
+          <LabeledInput
+            id="due-date"
+            label="Jatuh tempo"
+            type="date"
+            value={info.dueDate}
+            onChange={(event) => actions.setField('invoice.dueDate', event.target.value)}
+          />
+        </div>
+        <p className="field-note">
+          Jatuh tempo ikut bergeser +14 hari dari tanggal terbit selama belum kamu ubah manual.
+        </p>
+      </section>
+
+      <section className="form-card" aria-labelledby="card-from-title">
+        <h3 className="form-card__title" id="card-from-title">
+          <span className="step-num" aria-hidden="true">
+            2
+          </span>
+          Dari kamu
+        </h3>
+        <div className="field-grid">
+          <LabeledInput
+            id="from-name"
+            label="Nama atau nama usaha"
+            type="text"
+            maxLength={120}
+            placeholder="Contoh: Raka Pratama / Studio Raka"
+            fieldClassName="field--full"
+            value={from.name}
+            onChange={(event) => actions.setField('from.name', event.target.value)}
+          />
+          <LabeledInput
+            id="from-email"
+            label="Email"
+            type="email"
+            maxLength={160}
+            placeholder="nama@email.com"
+            spellCheck={false}
+            autoCapitalize="off"
+            value={from.email}
+            onChange={(event) => actions.setField('from.email', event.target.value)}
+          />
+          <LabeledInput
+            id="from-phone"
+            label="WhatsApp / telepon"
+            optional
+            type="tel"
+            maxLength={60}
+            placeholder="+62 812-0000-0000"
+            value={from.phone}
+            onChange={(event) => actions.setField('from.phone', event.target.value)}
+          />
+          <LabeledTextarea
+            id="from-address"
+            label="Alamat"
+            optional
+            rows={2}
+            maxLength={400}
+            placeholder="Jalan, kota, kode pos"
+            fieldClassName="field--full"
+            value={from.address}
+            onChange={(event) => actions.setField('from.address', event.target.value)}
+          />
+        </div>
+      </section>
+
+      <section className="form-card" aria-labelledby="card-to-title">
+        <h3 className="form-card__title" id="card-to-title">
+          <span className="step-num" aria-hidden="true">
+            3
+          </span>
+          Ditagihkan ke
+        </h3>
+        <div className="field-grid">
+          <LabeledInput
+            id="to-name"
+            label="Nama klien atau perusahaan"
+            type="text"
+            maxLength={120}
+            placeholder="Contoh: PT Nusantara Kopi"
+            fieldClassName="field--full"
+            value={to.name}
+            onChange={(event) => actions.setField('to.name', event.target.value)}
+          />
+          <LabeledInput
+            id="to-email"
+            label="Email klien"
+            optional
+            type="email"
+            maxLength={160}
+            placeholder="finance@klien.co.id"
+            spellCheck={false}
+            autoCapitalize="off"
+            fieldClassName="field--full"
+            value={to.email}
+            onChange={(event) => actions.setField('to.email', event.target.value)}
+          />
+          <LabeledTextarea
+            id="to-address"
+            label="Alamat klien"
+            optional
+            rows={2}
+            maxLength={400}
+            placeholder="Alamat untuk dicantumkan di invoice"
+            fieldClassName="field--full"
+            value={to.address}
+            onChange={(event) => actions.setField('to.address', event.target.value)}
+          />
+        </div>
+      </section>
+
+      <ItemsSection invoice={invoice} actions={actions} />
+      <TaxSection invoice={invoice} totals={totals} actions={actions} />
+      <PaymentSection invoice={invoice} actions={actions} />
+
+      <div className="form-actions">
+        <p className="form-actions__hint">
+          <Icon name="lock" size={16} />
+          Data tersimpan otomatis di browser ini.
+        </p>
+        <Button variant="primary" size="large" onClick={actions.downloadPdf}>
+          <Icon name="download" />
+          Unduh PDF
+        </Button>
+      </div>
+    </form>
+  );
+}

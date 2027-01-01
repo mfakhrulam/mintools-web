@@ -1,0 +1,73 @@
+/* Cetak / simpan PDF: satu halaman A4, hanya dokumen invoice yang tercetak.
+   Diadaptasi dari blok CETAK / PDF prototipe. */
+/* ==========================================================================
+   CETAK / PDF
+   ========================================================================== */
+
+@page { size: A4; margin: 14mm 14mm 16mm; }
+
+@media print {
+  html, body { background: var(--color-paper) !important; }
+  html { scroll-behavior: auto; }
+  body { font-size: 10.5pt; }
+
+  .ticker,
+  .site-header,
+  .site-footer,
+  .mobile-actions,
+  .tool-intro,
+  .form-col,
+  .preview-head,
+  .preview-toolbar,
+  .toolbar-note,
+  .preview-hint,
+  .toast,
+  .skip-link,
+  .noscript-note,
+  .sample-banner { display: none !important; }
+
+  .container, .tool-shell, .tool-layout {
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: none !important;
+  }
+  .preview-col, .paper-wrap {
+    display: block !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    color: var(--color-ink) !important;
+  }
+
+  .doc {
+    display: block !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: var(--color-ink) !important;
+    font-family: var(--font-body) !important;
+    font-size: 10.5pt !important;
+    line-height: 1.5 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .doc__header, .doc__billto, .doc__summary, .doc__bottom, .doc__table tr { break-inside: avoid; }
+  .doc__billto { background: var(--doc-billto-bg) !important; border: 1.5px solid var(--doc-print-border-color) !important; padding: 9px 12px !important; }
+  .doc__grand-total { background: var(--color-accent-yellow) !important; border: 2px solid var(--color-ink) !important; color: var(--color-ink) !important; }
+  .doc__title { color: var(--color-accent-blue) !important; }
+  a { color: inherit !important; text-decoration: none !important; }
+  .page-app { padding-bottom: 0 !important; }
+}

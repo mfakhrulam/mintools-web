@@ -1,0 +1,176 @@
+/* Dokumen invoice A4 (entity-aware UI). Diadaptasi dari bagian
+   "dokumen invoice" prototipe; semua warna memakai semantic/component token. */
+/* ---------- dokumen invoice ---------- */
+
+.doc {
+  display: flex;
+  flex-direction: column;
+  min-height: 540px;
+  padding: 28px 26px 20px;
+  background: var(--color-paper);
+  border: 3px solid var(--color-ink);
+  border-radius: 0;
+  box-shadow: 7px 7px 0 var(--color-ink);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.doc .is-placeholder { color: var(--color-ink-faint); font-weight: 500; }
+
+.doc__header { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; padding-bottom: 16px; }
+.doc__sender { min-width: 0; flex: 1; }
+.doc__sender-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.06em;
+  line-height: 1.05;
+  letter-spacing: -.005em;
+  text-transform: uppercase;
+}
+.doc__contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: .7em;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+.doc__contact span { min-width: 0; }
+.doc__dot { opacity: .6; }
+.doc__address { margin-top: 2px; font-size: .8em; line-height: 1.45; color: var(--color-ink-muted); }
+
+.doc__meta { flex: none; max-width: 52%; text-align: right; }
+.doc__title {
+  font-family: var(--font-mono);
+  font-size: .68em;
+  font-weight: 700;
+  letter-spacing: .18em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--color-accent-blue);
+}
+.doc__number { margin-top: 4px; font-family: var(--font-mono); font-size: .78em; font-weight: 700; letter-spacing: -.01em; color: var(--color-ink); }
+.doc__dates { display: grid; gap: 2px; margin: 9px 0 0; font-size: .77em; line-height: 1.5; }
+.doc__dates div { display: flex; justify-content: flex-end; gap: 8px; }
+.doc__dates dt {
+  font-family: var(--font-mono);
+  font-size: .88em;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+.doc__dates dd { margin: 0; font-weight: 700; white-space: nowrap; }
+
+.doc__label {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: .6em;
+  font-weight: 700;
+  letter-spacing: .12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+.doc__billto {
+  width: fit-content;
+  max-width: 100%;
+  margin: 2px 0 18px;
+  padding: 9px 12px;
+  background: var(--color-surface);
+  border: 2px solid var(--color-ink);
+}
+.doc__client-name { font-size: .97em; font-weight: 800; line-height: 1.35; }
+
+.doc__items { margin-top: 2px; }
+.doc__table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.doc__table th {
+  padding: 0 0 7px;
+  border-bottom: 2px solid var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: .57em;
+  font-weight: 700;
+  letter-spacing: .08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--color-ink-soft);
+}
+.doc__table th:nth-child(2) { width: 42px; }
+.doc__table th:nth-child(3) { width: 106px; }
+.doc__table th:nth-child(4) { width: 114px; }
+.doc__table .num { text-align: right; }
+.doc__table td {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--color-rule-soft);
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.doc__table td + td, .doc__table th + th { padding-left: 8px; }
+.doc__desc { padding-right: 10px; font-weight: 600; line-height: 1.45; }
+.doc__desc.is-placeholder { font-weight: 500; }
+.doc__table td.num { font-family: var(--font-mono); font-size: .88em; font-weight: 500; }
+
+.doc__summary { display: grid; gap: 5px; width: min(250px, 100%); margin: 13px 0 0 auto; font-size: .88em; }
+.doc__sum-row { display: flex; justify-content: space-between; gap: 16px; font-family: var(--font-mono); font-size: .9em; line-height: 1.5; color: var(--color-ink-soft); }
+.doc__sum-row span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.doc__grand-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 5px;
+  padding: 8px 10px;
+  background: var(--color-accent-yellow);
+  border: 2px solid var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.06em;
+  line-height: 1;
+  letter-spacing: -.005em;
+  color: var(--color-ink);
+}
+.doc__grand-total span:first-child { text-transform: uppercase; }
+.doc__grand-total span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.doc__bottom { display: flex; flex-wrap: wrap; gap: 16px 24px; margin-top: 20px; padding-top: 14px; border-top: 2px solid var(--color-ink); }
+.doc__payment { flex: 1; min-width: 140px; }
+.doc__pay-bank { font-size: .95em; font-weight: 800; line-height: 1.4; }
+.doc__pay-number { margin-top: 1px; font-family: var(--font-mono); font-size: .88em; letter-spacing: .01em; word-break: break-all; }
+.doc__pay-name { margin-top: 1px; font-size: .8em; color: var(--color-ink-soft); }
+.doc__notes { flex: 1.15; min-width: 160px; font-size: .82em; line-height: 1.55; color: var(--color-ink-soft); }
+
+.doc__footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 20px;
+  font-family: var(--font-mono);
+  font-size: .59em;
+  font-weight: 500;
+  letter-spacing: .05em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+.doc__bottom + .doc__footer { margin-top: 18px; }
+
+.doc__multiline { white-space: pre-line; }
+
+/* ---------- component-token bindings (tier 3) ---------- */
+.doc {
+  background: var(--doc-bg);
+  color: var(--doc-fg);
+  border-width: var(--doc-border-width);
+  border-color: var(--doc-border-color);
+  border-radius: var(--doc-radius);
+}
+.doc__billto { background: var(--doc-billto-bg); }
+.doc__grand-total { background: var(--doc-total-bg); }
+.doc__title { color: var(--doc-title-color); }

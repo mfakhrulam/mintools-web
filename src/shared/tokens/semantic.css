@@ -1,0 +1,88 @@
+/* ==========================================================================
+   TIER 2 — SEMANTIC TOKENS
+   Peran (role), bukan nilai. Komponen hanya mengonsumsi tier ini atau
+   component token. Tema baru cukup me-remap lapisan ini.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---- permukaan ---- */
+  --color-surface: var(--palette-cream);
+  --color-surface-sunken: var(--palette-cream-deep);
+  --color-paper: var(--palette-paper);
+  --color-overlay: rgb(var(--palette-ink-rgb) / 0.76);
+
+  /* ---- tinta / teks ---- */
+  --color-ink: var(--palette-ink);
+  --color-ink-max: var(--palette-ink-black);
+  --color-ink-soft: var(--palette-ink-soft);
+  --color-ink-muted: var(--palette-ink-muted);
+  --color-ink-subtle: var(--palette-stone-600);
+  --color-ink-placeholder: var(--palette-stone-500);
+  --color-ink-faint: var(--palette-stone-400);
+  --color-on-dark: var(--palette-cream);
+  --color-on-dark-strong: rgb(var(--palette-cream-rgb) / 0.76);
+  --color-on-dark-muted: rgb(var(--palette-cream-rgb) / 0.72);
+  --color-on-dark-soft: rgb(var(--palette-cream-rgb) / 0.65);
+  --color-on-dark-dim: rgb(var(--palette-cream-rgb) / 0.64);
+  --color-on-dark-subtle: rgb(var(--palette-cream-rgb) / 0.6);
+  --color-on-dark-faint: rgb(var(--palette-cream-rgb) / 0.25);
+  --color-on-dark-bar: rgb(var(--palette-cream-rgb) / 0.8);
+
+  /* ---- warna sinyal / aksen (blok bab museum-zine) ---- */
+  --color-accent-yellow: var(--palette-yellow);
+  --color-accent-yellow-hover: var(--palette-yellow-bright);
+  --color-accent-blue: var(--palette-blue);
+  --color-accent-green: var(--palette-green);
+  --color-accent-green-deep: var(--palette-green-deep);
+  --color-accent-magenta: var(--palette-magenta);
+  --color-accent-magenta-hover: var(--palette-magenta-deep);
+  --color-accent-orange: var(--palette-orange);
+
+  /* ---- garis & pemisah ---- */
+  --color-rule: var(--color-ink);
+  --color-rule-soft: rgb(var(--palette-ink-rgb) / 0.24);
+  --color-rule-strong: rgb(var(--palette-ink-rgb) / 0.55);
+  --color-rule-dashed: rgb(var(--palette-ink-rgb) / 0.35);
+  --color-rule-faint: rgb(var(--palette-ink-rgb) / 0.25);
+
+  /* ---- form ---- */
+  --color-field-bg: var(--color-surface);
+  --color-field-bg-hover: var(--palette-field-cream);
+  --color-field-bg-focus: var(--color-paper);
+  --color-field-item-bg: var(--color-paper);
+  --color-field-invalid-bg: var(--palette-field-pink);
+  --color-skeleton: var(--palette-sand-200);
+  --color-doc-billto: var(--palette-billto);
+
+  /* ---- fokus (kontras di latar terang vs gelap) ---- */
+  --color-focus-ring: var(--color-accent-blue);
+  --color-focus-ring-on-dark: var(--color-accent-yellow);
+
+  /* ---- tipografi ---- */
+  --font-display: var(--font-primitive-display);
+  --font-script: var(--font-primitive-script);
+  --font-body: var(--font-primitive-body);
+  --font-mono: var(--font-primitive-mono);
+
+  /* ---- layout & ritme ---- */
+  --layout-max-width: 1240px;
+  --layout-gutter: 28px;
+  --layout-header-offset: 104px;
+  --space-inset-xs: var(--space-1);
+  --space-inset-sm: var(--space-2);
+  --space-inset-md: var(--space-4);
+  --space-inset-lg: var(--space-6);
+
+  /* ---- gerak ---- */
+  --motion-fast: var(--duration-fast) var(--ease-out);
+  --motion-base: var(--duration-base) var(--ease-out);
+
+  /* ---- bayangan & radius kontrol ---- */
+  --shadow-color: var(--color-ink);
+  --shadow-color-accent: var(--color-accent-yellow);
+  --shadow-color-pop: var(--color-accent-magenta);
+  --radius-control: var(--radius-none);
+  --radius-card: var(--radius-none);
+}

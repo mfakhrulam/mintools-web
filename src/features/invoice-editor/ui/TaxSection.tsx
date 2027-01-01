@@ -1,0 +1,94 @@
+import {
+  formatIDR,
+  taxDisplayLabel,
+  toNumber,
+  type InvoiceState,
+  type InvoiceTotals,
+} from '@/entities/invoice';
+import { LabeledInput, NumberField, ToggleChip } from '@/shared/ui/molecules';
+import type { InvoiceEditorActions } from '../model';
+
+const TAX_PRESETS = [
+  { rate: 0, label: 'Tanpa pajak' },
+  { rate: 11, label: 'PPN 11%' },
+] as const;
+
+export interface TaxSectionProps {
+  invoice: InvoiceState;
+  totals: InvoiceTotals;
+  actions: InvoiceEditorActions;
+}
+
+/** Domain organism: pilihan cepat pajak, diskon, dan ringkasan angka. */
+export function TaxSection({ invoice, totals, actions }: TaxSectionProps) {
+  return (
+    <section className="form-card" aria-labelledby="card-tax-title">
+      <h3 className="form-card__title" id="card-tax-title">
+        <span className="step-num" aria-hidden="true">
+          5
+        </span>
+        Diskon &amp; pajak
+      </h3>
+      <div className="quick-chips" role="group" aria-label="Pilihan cepat tarif pajak">
+        <span className="quick-chips__label">Pilihan cepat</span>
+        {TAX_PRESETS.map((preset) => (
+          <ToggleChip
+            key={preset.rate}
+            pressed={Math.abs(toNumber(invoice.taxRate, 0) - preset.rate) < 0.0001}
+            onClick={() => actions.applyTaxPreset(preset.rate)}
+          >
+            {preset.label}
+          </ToggleChip>
+        ))}
+      </div>
+      <div className="field-grid field-grid--tax">
+        <LabeledInput
+          id="tax-label"
+          label="Label pajak"
+          type="text"
+          maxLength={30}
+          placeholder="PPN"
+          value={invoice.taxLabel}
+          onChange={(event) => actions.setField('taxLabel', event.target.value)}
+          onBlur={actions.fillDefaultTaxLabel}
+        />
+        <NumberField
+          id="tax-rate"
+          label="Pajak (%)"
+          inputMode="decimal"
+          value={invoice.taxRate}
+          onValueChange={(value) => actions.setField('taxRate', value)}
+        />
+        <NumberField
+          id="discount"
+          label="Diskon (Rp)"
+          inputMode="numeric"
+          value={invoice.discount}
+          onValueChange={(value) => actions.setField('discount', value)}
+        />
+      </div>
+      <p className="field-note">
+        Diskon dikurangkan dulu, baru pajak dihitung dari sisa subtotal. Tarif PPN 11% hanya
+        contoh—sesuaikan dengan status usaha dan ketentuan pajak yang berlaku.
+      </p>
+      <div className="mini-totals">
+        <div className="mini-totals__row">
+          <span>Subtotal</span>
+          <span>{formatIDR(totals.subtotal)}</span>
+        </div>
+        <div className="mini-totals__row">
+          <span>Diskon</span>
+          <span>{totals.discount > 0 ? `− ${formatIDR(totals.discount)}` : formatIDR(0)}</span>
+        </div>
+        <div className="mini-totals__row">
+          <span>{taxDisplayLabel(invoice.taxLabel, invoice.taxRate)}</span>
+          <span>{formatIDR(totals.taxAmount)}</span>
+        </div>
+        <div className="mini-totals__row mini-totals__row--grand">
+          <span>Total</span>
+          <span>{formatIDR(totals.total)}</span>
+        </div>
+      </div>
+    </section>
+  );
+}

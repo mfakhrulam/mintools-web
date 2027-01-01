@@ -1,0 +1,69 @@
+/* ==========================================================================
+   TIER 3 — COMPONENT TOKENS
+   Slot theming publik untuk komponen bersama + dokumen invoice.
+   Nilainya selalu menunjuk ke semantic token (tidak ada nilai mentah).
+   ========================================================================== */
+
+:root {
+  /* ---- Button ---- */
+  --button-border-width: var(--border-3);
+  --button-border-color: var(--color-rule);
+  --button-radius: var(--radius-control);
+  --button-bg-primary: var(--color-accent-yellow);
+  --button-bg-primary-hover: var(--color-accent-yellow-hover);
+  --button-fg-primary: var(--color-ink);
+  --button-bg-ink: var(--color-ink);
+  --button-bg-ink-hover: var(--color-ink-max);
+  --button-fg-ink: var(--color-on-dark);
+  --button-bg-magenta: var(--color-accent-magenta);
+  --button-bg-magenta-hover: var(--color-accent-magenta-hover);
+  --button-fg-on-accent: var(--color-paper);
+
+  /* ---- Field / form ---- */
+  --field-border-width: 2.5px;
+  --field-border-color: var(--color-ink);
+  --field-radius: var(--radius-control);
+  --field-bg: var(--color-field-bg);
+  --field-bg-hover: var(--color-field-bg-hover);
+  --field-bg-focus: var(--color-field-bg-focus);
+  --field-fg: var(--color-ink);
+  --field-focus-ring: var(--color-focus-ring);
+
+  /* ---- Card (form-card, feature card) ---- */
+  --card-bg: var(--color-paper);
+  --card-fg: var(--color-ink);
+  --card-border-width: var(--border-3);
+  --card-border-color: var(--color-rule);
+  --card-radius: var(--radius-card);
+  --card-shadow-color: var(--color-ink);
+
+  /* ---- Site header / footer ---- */
+  --header-bg: var(--color-surface);
+  --header-fg: var(--color-ink);
+  --header-border-width: var(--border-3);
+  --header-border-color: var(--color-rule);
+  --header-min-height: 82px;
+  --footer-bg: var(--color-ink);
+  --footer-fg: var(--color-on-dark);
+  --footer-heading-fg: var(--color-accent-yellow);
+
+  /* ---- Document (invoice A4) ---- */
+  --doc-bg: var(--color-paper);
+  --doc-fg: var(--color-ink);
+  --doc-border-width: var(--border-3);
+  --doc-border-color: var(--color-rule);
+  --doc-radius: var(--radius-control);
+  --doc-billto-bg: var(--color-doc-billto);
+  --doc-total-bg: var(--color-accent-yellow);
+  --doc-title-color: var(--color-accent-blue);
+  --doc-print-bg: var(--color-paper);
+  --doc-print-fg: var(--color-ink);
+  --doc-print-border-color: var(--color-ink);
+
+  /* ---- Toast ---- */
+  --toast-bg: var(--color-ink);
+  --toast-fg: var(--color-on-dark);
+  --toast-border-color: var(--color-rule);
+  --toast-action-fg: var(--color-accent-yellow);
+  --toast-shadow-color: var(--color-accent-yellow);
+}
