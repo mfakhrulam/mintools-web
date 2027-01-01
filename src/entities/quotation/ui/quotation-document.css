@@ -1,0 +1,57 @@
+/* Dokumen Surat Penawaran A4 (entity-aware UI).
+   Kelas dasar `.doc*` (kop, tabel item, ringkasan, footer) berasal dari
+   `entities/invoice/ui/invoice-document.css` supaya bahasa visual museum-zine
+   kedua dokumen sama. Di sini hanya bagian khas penawaran: blok syarat,
+   catatan, dan tanda tangan. Semua warna memakai token semantic/component. */
+
+.doc__closing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 24px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 2px solid var(--color-ink);
+}
+.doc__closing-main {
+  flex: 1.25 1 200px;
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+.doc__terms-text {
+  margin: 0;
+  font-size: .82em;
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+}
+.doc__closing-main .doc__notes {
+  min-width: 0;
+}
+
+.doc__sign {
+  flex: 0 1 190px;
+  min-width: 140px;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+}
+.doc__sign-place {
+  margin: 0;
+  font-size: .82em;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--color-ink-soft);
+}
+.doc__sign-space { height: 54px; }
+.doc__sign-name {
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1.5px solid var(--color-ink);
+  font-size: .9em;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.doc__closing + .doc__footer { margin-top: 18px; }

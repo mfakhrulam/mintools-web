@@ -38,7 +38,7 @@ export interface CatalogTool {
   ctaLabel?: string;
 }
 
-/** Katalog statis (konten, bukan data server). Fakturin live; sisanya kandidat. */
+/** Katalog statis (konten, bukan data server). Fakturin & Surat Penawaran live; Kwitansi kandidat. */
 export const CATALOG_TOOLS: readonly CatalogTool[] = [
   {
     id: 'fakturin-invoice',
@@ -59,14 +59,16 @@ export const CATALOG_TOOLS: readonly CatalogTool[] = [
     id: 'surat-penawaran',
     index: '02',
     name: 'Surat Penawaran',
-    kicker: 'Proposal & penawaran · kandidat',
+    kicker: 'Proposal & penawaran · status live',
     description:
       'Rapikan penawaran jasa: ruang lingkup, rincian harga, dan syarat—siap dikirim ke calon klien.',
-    bullets: ['Rincian item & termin', 'Nomor penawaran rapi', 'Cetak / simpan PDF'],
-    status: 'soon',
+    bullets: ['Nomor penawaran otomatis', 'Syarat & ketentuan + tanda tangan', 'Pratinjau A4 & simpan PDF'],
+    status: 'live',
     category: 'dokumen-administrasi',
     artTone: 'blue',
     glyph: 'SP',
+    href: '/penawaran',
+    ctaLabel: 'Buka Surat Penawaran',
   },
   {
     id: 'kwitansi',

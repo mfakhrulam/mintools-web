@@ -11,9 +11,9 @@ const FAQ_ITEMS: readonly { question: string; answer: ReactNode }[] = [
     answer: (
       <p>
         mintools adalah kumpulan alat bantu rapi yang jalan di browser untuk siapa saja—pekerja
-        lepas, usaha kecil, pelajar, tim, sampai kebutuhan harian. Alat pertama yang sudah live adalah{' '}
-        <strong>Fakturin Invoice</strong>; kandidat berikutnya seperti Surat Penawaran dan Kwitansi
-        masih dalam rancangan.
+        lepas, usaha kecil, pelajar, tim, sampai kebutuhan harian. Alat yang sudah live adalah{' '}
+        <strong>Fakturin Invoice</strong> dan <strong>Surat Penawaran</strong>; kandidat berikutnya,
+        Kwitansi, masih dalam rancangan.
       </p>
     ),
   },
@@ -70,9 +70,9 @@ const FAQ_ITEMS: readonly { question: string; answer: ReactNode }[] = [
     question: 'Apakah datanya bisa dipakai di perangkat lain?',
     answer: (
       <p>
-        Draf invoice tersimpan per browser dan perangkat, jadi tidak otomatis pindah perangkat atau
-        muncul di mode penyamaran. Sinkronisasi lewat akun opsional masih direncanakan; fitur inti
-        akan tetap bisa dipakai tanpa login.
+        Draf invoice dan surat penawaran tersimpan per browser dan perangkat, jadi tidak otomatis
+        pindah perangkat atau muncul di mode penyamaran. Sinkronisasi lewat akun opsional masih
+        direncanakan; fitur inti akan tetap bisa dipakai tanpa login.
       </p>
     ),
   },
@@ -102,7 +102,7 @@ const PRINCIPLES = [
     glyph: 'Save',
     badge: { label: 'Auto', tone: 'yellow' },
     title: 'Tersimpan otomatis.',
-    body: 'Draf invoice disimpan di browser. Salah ketik atau belum selesai? Tinggal lanjut nanti.',
+    body: 'Draf invoice dan surat penawaran disimpan di browser. Salah ketik atau belum selesai? Tinggal lanjut nanti.',
   },
   {
     num: '03',
@@ -110,7 +110,7 @@ const PRINCIPLES = [
     glyph: 'lock',
     badge: { label: 'Privat', tone: 'yellow' },
     title: 'Data tetap di perangkatmu.',
-    body: 'Data invoice nggak dikirim ke server. Nggak ada akun, nggak ada pelacak.',
+    body: 'Data invoice dan penawaran nggak dikirim ke server. Nggak ada akun, nggak ada pelacak.',
   },
   {
     num: '04',
@@ -138,9 +138,9 @@ export function LandingPage() {
             </h1>
             <p className="hero__lead">
               mintools mengumpulkan alat bantu kecil yang jalan di browser untuk siapa saja—pekerja
-              lepas, usaha kecil, pelajar, tim, sampai kebutuhan harian. Mulai dari Fakturin Invoice:
-              bikin invoice profesional dalam hitungan menit, langsung dari browser—gratis, tanpa
-              daftar, dan datamu tetap di perangkatmu.
+              lepas, usaha kecil, pelajar, tim, sampai kebutuhan harian. Mulai dari Fakturin Invoice
+              dan Surat Penawaran: bikin invoice serta penawaran profesional dalam hitungan menit,
+              langsung dari browser—gratis, tanpa daftar, dan datamu tetap di perangkatmu.
             </p>
             <div className="hero__actions">
               <ButtonLink href="/invoice" variant="ink" size="large">
@@ -156,7 +156,7 @@ export function LandingPage() {
                 <span className="check-dot" aria-hidden="true">
                   ✓
                 </span>
-                Fakturin sudah live
+                Fakturin &amp; Surat Penawaran sudah live
               </li>
               <li>
                 <span className="check-dot" aria-hidden="true">
@@ -273,10 +273,11 @@ export function LandingPage() {
               <br />
               Banyak beres.
             </h2>
-            <p className="chapter__script">mulai dari invoice.</p>
+            <p className="chapter__script">mulai dari invoice &amp; penawaran.</p>
             <p className="chapter__lead">
-              Fakturin Invoice sudah live dan gratis untuk siapa saja. Dua kandidat berikutnya
-              sedang diracik dengan prinsip yang sama: rapi, lokal-first, tanpa ribet.
+              Fakturin Invoice dan Surat Penawaran sudah live dan gratis untuk siapa saja. Satu
+              kandidat berikutnya—Kwitansi—sedang diracik dengan prinsip yang sama: rapi,
+              lokal-first, tanpa ribet.
             </p>
           </header>
 

@@ -1,3 +1,5 @@
+import type { Totals } from '@/shared/lib/totals';
+
 export interface InvoiceItem {
   id: string;
   description: string;
@@ -45,11 +47,5 @@ export interface InvoiceState {
   notes: string;
 }
 
-export interface InvoiceTotals {
-  subtotal: number;
-  discount: number;
-  taxable: number;
-  taxRate: number;
-  taxAmount: number;
-  total: number;
-}
+/** Bentuk ringkasan angka invoice; sama dengan `Totals` generik di shared/lib. */
+export type InvoiceTotals = Totals;

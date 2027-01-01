@@ -24,6 +24,7 @@ const OUT_DIR = path.resolve(process.env.SMOKE_OUT_DIR ?? 'test-output');
 const CDP_URL = process.env.SMOKE_CDP_URL;
 const DRAFT_KEY = 'fakturin.invoice.draft.v2';
 const LEGACY_KEY = 'fakturin.invoice.v1';
+const QUOTATION_DRAFT_KEY = 'mintools.penawaran.draft.v1';
 mkdirSync(OUT_DIR, { recursive: true });
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -93,6 +94,16 @@ const waitSaved = () =>
     async () => (await page.locator('.save-state').getAttribute('data-state')) === 'saved',
     'status simpan kembali "saved"',
   );
+const readQuotationDraft = () =>
+  page.evaluate((key) => {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  }, QUOTATION_DRAFT_KEY);
+const waitQuotationDraft = (predicate, label) =>
+  waitFor(async () => {
+    const draft = await readQuotationDraft();
+    return draft && predicate(draft) ? draft : null;
+  }, label);
 async function assertNoHorizontalOverflow(label) {
   const { scrollWidth, innerWidth } = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
@@ -116,19 +127,22 @@ try {
   console.log(`Smoke test ${BASE_URL} (${CDP_URL ? `CDP ${CDP_URL}` : 'launch browser'})`);
 
   /* ------------------------------ landing / ------------------------------ */
-  await step('landing: judul, hero, CTA, dan 3 kartu alat ter-render', async () => {
+  await step('landing: judul, hero, CTA, dan 3 kartu alat (2 live, 1 kandidat) ter-render', async () => {
     const response = await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
     assert.equal(response.status(), 200);
     assert.match(await page.title(), /mintools/);
     assert.match(await textOf(page.locator('h1')), /alat rapi\./i);
     await waitText(page.locator('.hero__big'), 'Alat rapi.', 'hero big');
     assert.equal(await page.locator('.tool-card').count(), 3);
-    assert.equal(await page.locator('.tool-card--live').count(), 1);
-    assert.match(await textOf(page.locator('.tool-card--live')), /Fakturin Invoice/i);
-    assert.match(await textOf(page.locator('.tool-card--live')), /Live/i);
-    assert.match(await textOf(page.locator('.tool-card--soon').first()), /Surat Penawaran/i);
-    assert.match(await textOf(page.locator('.tool-card--soon').last()), /Kwitansi/i);
-    assert.equal(await page.locator('.tool-card__status--soon').count(), 2);
+    assert.equal(await page.locator('.tool-card--live').count(), 2);
+    assert.match(await textOf(page.locator('.tool-card--live').first()), /Fakturin Invoice/i);
+    assert.match(await textOf(page.locator('.tool-card--live').last()), /Surat Penawaran/i);
+    assert.equal(
+      await page.locator('.tool-card--live a.btn', { hasText: 'Surat Penawaran' }).getAttribute('href'),
+      '/penawaran',
+    );
+    assert.match(await textOf(page.locator('.tool-card--soon').first()), /Kwitansi/i);
+    assert.equal(await page.locator('.tool-card__status--soon').count(), 1);
     const cta = page.locator('a.btn', { hasText: 'Buka Fakturin Invoice' }).first();
     assert.equal(await cta.getAttribute('href'), '/invoice');
     assert.equal(await page.locator('.site-nav a.nav-link').count(), 4);
@@ -436,6 +450,189 @@ try {
     await waitFor(async () => (await page.evaluate(() => window.location.hash)) === '#invoice-preview', 'hash pratinjau');
   });
 
+  /* ------------------------------ /penawaran ------------------------------ */
+  await step('penawaran: kunjungan pertama contoh tampil, total Rp 3.552.000, belum ada draf', async () => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    const response = await page.goto(`${BASE_URL}/penawaran`, { waitUntil: 'networkidle' });
+    assert.equal(response.status(), 200);
+    assert.match(await page.title(), /Surat Penawaran/);
+    await page.waitForSelector('#quotation-form');
+    assert.ok(await page.locator('.sample-banner').isVisible());
+    await waitText(page.locator('.doc__grand-total span').last(), 'Rp 3.552.000', 'total contoh penawaran');
+    assert.equal(await page.locator('#items-list .item-block').count(), 2);
+    assert.match(await page.locator('#quotation-number').inputValue(), /^SP-\d{4}-0001$/);
+    assert.equal(await page.locator('#from-name').inputValue(), 'Raka Pratama');
+    assert.equal(await page.locator('#to-name').inputValue(), 'PT Nusantara Kopi');
+    await waitText(page.locator('.doc__title'), 'Surat Penawaran', 'judul dokumen penawaran');
+    assert.equal(await readQuotationDraft(), null);
+    await screenshot('08-penawaran-desktop.png', { fullPage: true });
+  });
+
+  await step('penawaran: edit data & qty koma → pratinjau live + auto-save kunci draf', async () => {
+    await page.locator('#from-name').fill('Studio Uji');
+    await waitText(page.locator('.doc__sender-name'), 'Studio Uji', 'nama usaha di pratinjau penawaran');
+    const firstBlock = page.locator('#items-list .item-block').first();
+    await firstBlock.locator('input[inputmode="decimal"]').fill('1,5');
+    await waitText(page.locator('.doc__grand-total span').last(), 'Rp 4.939.500', 'total dengan qty 1,5');
+    const draft = await waitQuotationDraft(
+      (value) => value.from?.name === 'Studio Uji' && value.items?.[0]?.qty === 1.5 && value.sampleMode === true,
+      'draf penawaran tersimpan',
+    );
+    assert.equal(draft.version, 1);
+    await waitSaved();
+    await screenshot('09-penawaran-terisi-desktop.png', { fullPage: true });
+  });
+
+  await step('penawaran: tanggal terbit menggeser berlaku sampai +14 hari; manual tidak digeser', async () => {
+    await page.locator('#issue-date').fill('2027-02-10');
+    await waitValue(page.locator('#valid-until'), '2027-02-24', 'berlaku sampai ikut bergeser');
+    await page.locator('#valid-until').fill('2027-03-01');
+    await page.locator('#issue-date').fill('2027-02-12');
+    await waitValue(page.locator('#issue-date'), '2027-02-12', 'tanggal terbit baru');
+    assert.equal(await page.locator('#valid-until').inputValue(), '2027-03-01');
+    const dates = await textOf(page.locator('.doc__dates'));
+    assert.match(dates, /12 Februari 2027/);
+    assert.match(dates, /1 Maret 2027/);
+  });
+
+  await step('penawaran: preset pajak, diskon, dan nomor kustom memperbarui total/pratinjau', async () => {
+    const withoutTax = page.getByRole('button', { name: 'Tanpa pajak', exact: true });
+    const withTax = page.getByRole('button', { name: 'PPN 11%', exact: true });
+    assert.equal(await withTax.getAttribute('aria-pressed'), 'true');
+    await withoutTax.click();
+    await waitText(page.locator('.doc__grand-total span').last(), 'Rp 4.450.000', 'total tanpa pajak');
+    await withTax.click();
+    await waitText(page.locator('.doc__grand-total span').last(), 'Rp 4.939.500', 'total PPN 11%');
+    await page.locator('#discount').fill('100000');
+    await waitText(page.locator('.doc__grand-total span').last(), 'Rp 4.828.500', 'total setelah diskon');
+    await page.locator('#discount').fill('0');
+    const number = page.locator('#quotation-number');
+    await number.fill('SP-UJI-0042');
+    await waitText(page.locator('.doc__number'), 'SP-UJI-0042', 'nomor kustom di pratinjau penawaran');
+  });
+
+  await step('penawaran: tambah item (fokus otomatis) lalu hapus; total kembali', async () => {
+    const itemBlocks = page.locator('#items-list .item-block');
+    await page.getByRole('button', { name: 'Tambah item' }).click();
+    await waitFor(async () => (await itemBlocks.count()) === 3, 'tiga item penawaran');
+    await waitFor(
+      async () => /^item-desc-/.test(await page.evaluate(() => document.activeElement?.id ?? '')),
+      'fokus pindah ke deskripsi item penawaran baru',
+    );
+    const third = itemBlocks.nth(2);
+    await third.locator('input[type="text"]').first().fill('Desain logo');
+    await third.locator('input[inputmode="numeric"]').fill('750000');
+    await waitText(page.locator('.doc__grand-total span').last(), 'Rp 5.772.000', 'total tiga item penawaran');
+    await page.getByRole('button', { name: 'Hapus item 3', exact: true }).click();
+    await waitFor(async () => (await itemBlocks.count()) === 2, 'dua item penawaran tersisa');
+    await waitText(page.locator('.doc__grand-total span').last(), 'Rp 4.939.500', 'total setelah hapus item');
+  });
+
+  await step('penawaran: Unduh PDF memanggil window.print dengan judul berkas benar', async () => {
+    await page.evaluate(() => {
+      window.__originalTitle = document.title;
+      window.__printedTitle = null;
+      window.print = () => {
+        window.__printedTitle = document.title;
+      };
+    });
+    await page.locator('.preview-toolbar').getByRole('button', { name: 'Unduh PDF' }).click();
+    const printed = await waitFor(
+      async () => page.evaluate(() => window.__printedTitle),
+      'window.print penawaran terpanggil',
+    );
+    assert.equal(printed, 'SP-UJI-0042 - PT Nusantara Kopi');
+    await page.evaluate(() => {
+      document.title = window.__originalTitle;
+    });
+  });
+
+  await step('penawaran: Mulai baru mengosongkan form, toast + Urungkan memulihkan', async () => {
+    await page.locator('.preview-toolbar').getByRole('button', { name: 'Mulai baru' }).click();
+    await waitFor(async () => (await page.locator('#from-name').inputValue()) === '', 'form penawaran kosong');
+    await waitFor(
+      async () => /^SP-\d{4}-0001$/.test(await page.locator('#quotation-number').inputValue()),
+      'nomor penawaran mulai dari 0001 (dari contoh)',
+    );
+    assert.equal(await page.locator('.sample-banner').count(), 0);
+    assert.equal(await page.locator('#items-list .item-block').count(), 1);
+    assert.equal(await page.locator('#tax-rate').inputValue(), '11');
+    const toast = page.locator('.toast');
+    await waitFor(async () => (await toast.count()) === 1, 'toast penawaran muncul');
+    assert.match(await textOf(toast), /Formulir kosong siap diisi\./);
+    await toast.getByRole('button', { name: 'Urungkan' }).click();
+    await waitValue(page.locator('#quotation-number'), 'SP-UJI-0042', 'nomor penawaran lama dipulihkan');
+    assert.equal(await page.locator('#from-name').inputValue(), 'Studio Uji');
+    await waitFor(async () => /Kembali ke penawaran sebelumnya\./.test(await textOf(toast)), 'toast undo penawaran');
+    await waitFor(async () => (await toast.count()) === 0, 'toast penawaran menghilang', 9000);
+  });
+
+  await step('penawaran: Muat contoh memulihkan data contoh & bisa di-undo', async () => {
+    await page.locator('.preview-toolbar').getByRole('button', { name: 'Muat contoh' }).click();
+    await waitValue(page.locator('#from-name'), 'Raka Pratama', 'nama contoh penawaran');
+    await waitText(page.locator('.doc__grand-total span').last(), 'Rp 3.552.000', 'total contoh penawaran');
+    assert.ok(await page.locator('.sample-banner').isVisible());
+    await page.locator('.toast').getByRole('button', { name: 'Urungkan' }).click();
+    await waitValue(page.locator('#from-name'), 'Studio Uji', 'data sebelumnya dipulihkan via undo');
+    await waitFor(async () => (await page.locator('.toast').count()) === 0, 'toast penawaran hilang', 9000);
+  });
+
+  await step('penawaran: reload mempertahankan draf dari localStorage', async () => {
+    await page.locator('#from-name').fill('Studio Persisten');
+    await waitQuotationDraft((value) => value.from?.name === 'Studio Persisten', 'draf penawaran persisten tersimpan');
+    await waitSaved();
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForSelector('#quotation-form');
+    await waitValue(page.locator('#from-name'), 'Studio Persisten', 'nama bertahan setelah reload');
+    assert.ok(await page.locator('.sample-banner').isVisible());
+    await waitText(page.locator('.doc__grand-total span').last(), 'Rp 4.939.500', 'total bertahan setelah reload');
+  });
+
+  await step('penawaran cetak: media print hanya menampilkan dokumen penawaran', async () => {
+    await page.emulateMedia({ media: 'print' });
+    const displays = await page.evaluate(() => {
+      const read = (selector) => {
+        const el = document.querySelector(selector);
+        return el ? getComputedStyle(el).display : null;
+      };
+      return {
+        header: read('.site-header'),
+        ticker: read('.ticker'),
+        footer: read('.site-footer'),
+        form: read('.form-col'),
+        intro: read('.tool-intro'),
+        mobileActions: read('.mobile-actions'),
+        preview: read('.preview-col'),
+        doc: read('#quotation-preview'),
+      };
+    });
+    assert.equal(displays.header, 'none');
+    assert.equal(displays.ticker, 'none');
+    assert.equal(displays.footer, 'none');
+    assert.equal(displays.form, 'none');
+    assert.equal(displays.intro, 'none');
+    assert.equal(displays.mobileActions, 'none');
+    assert.equal(displays.preview, 'block');
+    assert.equal(displays.doc, 'block');
+    await screenshot('10-penawaran-print-preview.png', { fullPage: true });
+    await page.emulateMedia({ media: 'screen' });
+  });
+
+  await step('penawaran mobile: tanpa overflow, bottom bar tampil, tautan pratinjau bekerja', async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await assertNoHorizontalOverflow('penawaran mobile');
+    const mobileActions = page.locator('.mobile-actions');
+    assert.equal(await mobileActions.evaluate((el) => getComputedStyle(el).display), 'flex');
+    assert.ok(await mobileActions.getByRole('link', { name: 'Lihat pratinjau' }).isVisible());
+    await screenshot('11-penawaran-mobile.png', { fullPage: true });
+    await mobileActions.getByRole('link', { name: 'Lihat pratinjau' }).click();
+    await waitFor(
+      async () => (await page.evaluate(() => window.location.hash)) === '#quotation-preview',
+      'hash pratinjau penawaran',
+    );
+    await page.setViewportSize({ width: 1440, height: 1000 });
+  });
+
   /* ------------------------------ /privasi ------------------------------ */
   await step('privasi: 8 bagian, kunci storage faktual, tanpa link hotlink', async () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
@@ -446,6 +643,7 @@ try {
     const bodyText = await textOf(page.locator('.legal__body'));
     assert.match(bodyText, /fakturin\.invoice\.draft\.v2/);
     assert.match(bodyText, /fakturin\.invoice\.v1/);
+    assert.match(bodyText, /mintools\.penawaran\.draft\.v1/);
     assert.match(bodyText, /tanpa hotlink/);
     assert.match(bodyText, /tidak memasang cookie pelacak/);
     assert.equal(await page.locator('.legal a[href^="http"]').count(), 0);

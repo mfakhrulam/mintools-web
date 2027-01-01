@@ -1,0 +1,29 @@
+/* Gaya feature quotation-editor (Surat Penawaran).
+   Kerangka kartu form, item, ringkasan, panel pratinjau, dan toolbar memakai
+   kelas bersama yang didefinisikan invoice-editor.css supaya kedua tool
+   konsisten. File ini hanya menambah bagian khas penawaran. */
+
+/* Grid info penawaran: nomor + tanggal terbit + berlaku sampai. */
+.field-grid--quotation { grid-template-columns: 1.15fr 1fr 1fr; }
+
+/* Warna nomor bab mengikuti urutan kartu (sama dengan invoice). */
+#quotation-form > .form-card:nth-of-type(1) .step-num { background: var(--color-accent-yellow); color: var(--color-ink); }
+#quotation-form > .form-card:nth-of-type(2) .step-num { background: var(--color-accent-blue); color: var(--color-surface); }
+#quotation-form > .form-card:nth-of-type(3) .step-num { background: var(--color-accent-magenta); color: var(--color-paper); }
+#quotation-form > .form-card:nth-of-type(4) .step-num { background: var(--color-accent-orange); color: var(--color-ink); }
+#quotation-form > .form-card:nth-of-type(5) .step-num { background: var(--color-accent-green); color: var(--color-ink); }
+#quotation-form > .form-card:nth-of-type(6) .step-num { background: var(--color-ink); color: var(--color-accent-yellow); }
+
+/* Textarea syarat & ketentuan: cukup tinggi untuk beberapa poin. */
+#terms { min-height: 118px; }
+
+@media (max-width: 760px) {
+  .field-grid--quotation { grid-template-columns: 1fr 1fr; }
+  .field-grid--quotation .field:first-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  #terms { min-height: 140px; }
+  .field-grid--quotation { grid-template-columns: minmax(0, 1fr); }
+  .field-grid--quotation > .field:first-child { grid-column: auto; }
+}

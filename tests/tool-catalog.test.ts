@@ -34,6 +34,31 @@ describe('katalog alat mintools', () => {
     expect(groups[0].tools.map((tool) => tool.id)).toEqual(CATALOG_TOOLS.map((tool) => tool.id));
   });
 
+  it('ada dua tool live dengan tautan masing-masing: Fakturin Invoice dan Surat Penawaran', () => {
+    const live = CATALOG_TOOLS.filter((tool) => tool.status === 'live');
+    expect(live).toHaveLength(2);
+    expect(live.map((tool) => tool.id)).toEqual(['fakturin-invoice', 'surat-penawaran']);
+    for (const tool of live) {
+      expect(tool.href?.trim()).toBeTruthy();
+      expect(tool.ctaLabel?.trim()).toBeTruthy();
+      expect(tool.kicker).toMatch(/status live/i);
+      expect(tool.kicker).not.toMatch(/kandidat/i);
+    }
+    expect(live.find((tool) => tool.id === 'fakturin-invoice')?.href).toBe('/invoice');
+    expect(live.find((tool) => tool.id === 'surat-penawaran')?.href).toBe('/penawaran');
+    expect(live.find((tool) => tool.id === 'surat-penawaran')?.name).toBe('Surat Penawaran');
+  });
+
+  it('Kwitansi tetap kandidat (soon) tanpa tautan', () => {
+    const soon = CATALOG_TOOLS.filter((tool) => tool.status === 'soon');
+    expect(soon).toHaveLength(1);
+    const kwitansi = soon[0];
+    expect(kwitansi.id).toBe('kwitansi');
+    expect(kwitansi.kicker).toMatch(/kandidat/i);
+    expect(kwitansi.href).toBeUndefined();
+    expect(kwitansi.ctaLabel).toBeUndefined();
+  });
+
   it('urutan grup mengikuti registry, bukan urutan tool', () => {
     const categories = [
       { id: 'kedua', label: 'Kedua', blurb: 'Grup kedua.' },

@@ -1,10 +1,10 @@
 # mintools-web
 
-Frontend **mintools** — alat bantu rapi yang jalan di browser untuk siapa saja: pekerja lepas, usaha kecil, pelajar, tim, sampai kebutuhan harian. Alat pertama yang sudah live: **Fakturin Invoice**, generator invoice A4 yang berjalan penuh di browser (tamu, tanpa akun, localStorage).
+Frontend **mintools** — alat bantu rapi yang jalan di browser untuk siapa saja: pekerja lepas, usaha kecil, pelajar, tim, sampai kebutuhan harian. Dua tool yang sudah live: **Fakturin Invoice** (generator invoice A4) dan **Surat Penawaran** (generator penawaran A4), keduanya berjalan penuh di browser (tamu, tanpa akun, localStorage).
 
 Stack: **Next.js 16.5.3 (App Router) + React 19.3.1 + TypeScript 5.9 strict + TanStack Query 5.109 + Tailwind CSS v4.3.5 + shadcn/ui 4.24.1 (base-nova, Base UI)**. Desain museum-zine diambil dari prototipe `fakturin`: token 3 tier tetap sumber nilai, dipetakan ke utilitas Tailwind lewat `@theme inline`, sedangkan komponen generik memakai komponen shadcn/ui yang di-theme ulang.
 
-> Status backend: **belum tersambung**. Semua fitur inti Fakturin berjalan tanpa `mintools-api` dan tanpa request eksternal. Lapisan API + QueryClientProvider sudah disiapkan untuk server state nanti.
+> Status backend: **belum tersambung**. Semua fitur inti Fakturin Invoice dan Surat Penawaran berjalan tanpa `mintools-api` dan tanpa request eksternal. Lapisan API + QueryClientProvider sudah disiapkan untuk server state nanti.
 
 ## Menjalankan
 
@@ -49,7 +49,7 @@ Variabel lingkungan untuk `smoke`: `SMOKE_BASE_URL` (default `http://127.0.0.1:4
 
 ## Halaman & fitur
 
-- **`/` — hub mintools.** Hero museum-zine, strip audiens untuk siapa saja, bab **Koleksi alat** yang dirender per kategori dari registry `TOOL_CATEGORIES` di `src/features/tool-catalog/model/tools.ts` (saat ini satu kategori **Dokumen & administrasi** berisi Fakturin Invoice status *Live* + CTA `/invoice`, serta kandidat **Surat Penawaran** dan **Kwitansi** berstatus *Segera hadir*), bab **Cara kerja**, bab **Prinsip**, **FAQ**, CTA band. Navigasi memakai anchor `/#alat`, `/#cara-kerja`, `/#prinsip`, `/#faq`.
+- **`/` — hub mintools.** Hero museum-zine, strip audiens untuk siapa saja, bab **Koleksi alat** yang dirender per kategori dari registry `TOOL_CATEGORIES` di `src/features/tool-catalog/model/tools.ts` (saat ini satu kategori **Dokumen & administrasi** berisi Fakturin Invoice dan Surat Penawaran berstatus *Live* dengan CTA `/invoice` dan `/penawaran`, serta kandidat **Kwitansi** berstatus *Segera hadir*), bab **Cara kerja**, bab **Prinsip**, **FAQ**, CTA band. Navigasi memakai anchor `/#alat`, `/#cara-kerja`, `/#prinsip`, `/#faq`.
 - **`/invoice` — Fakturin Invoice.**
   - Form 6 kartu: info invoice; data usaha; data klien; item dinamis (tambah/hapus, **maks. 60 item**, item terakhir yang dihapus diganti item kosong baru, fokus otomatis pindah ke deskripsi item baru/tetangga); diskon & pajak (chip cepat Tanpa pajak / PPN 11%, label pajak); pembayaran & catatan.
   - Perhitungan Rp format Indonesia: subtotal per baris, **diskon (Rp) dikurangkan sebelum pajak** dan tidak bisa melebihi subtotal, pajak 0–100%, total; qty desimal koma (`1,5`) didukung; angka negatif/rusak dianggap nol.
@@ -59,9 +59,17 @@ Variabel lingkungan untuk `smoke`: `SMOKE_BASE_URL` (default `http://127.0.0.1:4
   - **Mulai baru**: nomor invoice naik berurutan (`INV-2026-0009` → `INV-2026-0010`), kecuali sebelumnya masih contoh → mulai dari `INV-<tahun>-0001`. Bisa **Urungkan** dari toast (8 detik, sekarang Base UI Toast lewat shadcn). **Muat contoh** memuat ulang data contoh dan juga bisa di-undo. Perubahan lain membatalkan undo. *(Muat contoh adalah tambahan kecil di luar prototipe agar data contoh bisa dipanggil lagi.)*
   - **Unduh PDF** = `window.print()`; judul dokumen sementara diubah menjadi `<nomor> - <klien>` agar nama berkas PDF rapi, lalu dikembalikan setelah `afterprint`. CSS cetak memakai `@page { size: A4; margin: 14mm 14mm 16mm }` dan menyembunyikan semua shell/form; hanya dokumen invoice yang tercetak.
   - Bottom action bar khusus mobile (≤900 px): "Lihat pratinjau" + "Unduh PDF".
-- **`/privasi` — Kebijakan Privasi.** 8 bagian, disesuaikan dengan fakta teknis sekarang: lokal-first, kunci `fakturin.invoice.draft.v2` + migrasi `fakturin.invoice.v1`, belum ada akun/login/daftar minat/sinkronisasi, tanpa cookie pelacak, tanpa hotlink aset, kontak lewat kanal komunitas.
-- **404** berbahasa Indonesia dengan tautan ke beranda dan Fakturin.
-- Shell bersama di root layout: skip-link, ticker, header sticky (logo mintools, nav, CTA "Bikin invoice"), footer. Font lokal dimuat via `next/font/local`; tidak ada request eksternal (dibuktikan smoke test baseline).
+- **`/penawaran` — Surat Penawaran (tool #02).** Mengikuti pola dan bahasa visual Fakturin Invoice.
+  - Form 6 kartu: info penawaran (nomor, tanggal terbit, berlaku sampai); data usaha (nama, email, WhatsApp/telepon, alamat); data calon klien (nama, email, WhatsApp/telepon, alamat); item dinamis (tambah/hapus, **maks. 60 item**, item terakhir yang dihapus diganti item kosong baru, fokus otomatis pindah); diskon & pajak (chip cepat Tanpa pajak / PPN 11%, label pajak); syarat & ketentuan + catatan. Default pajak **PPN 11%** dan syarat bawaan (harga berlaku sampai tanggal tertera, DP 50%/pelunasan 50%, harga di luar lingkup).
+  - Perhitungan Rupiah format Indonesia sama dengan invoice: subtotal per baris, **diskon (Rp) dikurangkan sebelum pajak** dan tidak melebihi subtotal, pajak 0–100%, total; qty desimal koma (`1,5`) didukung; angka negatif/rusak menjadi nol.
+  - Nomor otomatis **`SP-<tahun>-<4 digit>`** (mis. `SP-2027-0001`, tahun dinamis); **Mulai baru** menaikkan nomor berikutnya, kecuali sebelumnya masih data contoh → mulai dari `0001`. Tanggal terbit default hari ini; berlaku sampai default **+14 hari** dan ikut bergeser otomatis saat tanggal terbit diubah selama belum diubah manual.
+  - **Pratinjau A4 live** (`QuotationDocument` entity-aware): kop nama usaha, judul **SURAT PENAWARAN**, nomor, tanggal terbit, berlaku sampai, "Kepada Yth." + calon klien, tabel item, subtotal/diskon/pajak/total, blok syarat & ketentuan, catatan, dan tanda tangan "Hormat kami," + nama usaha.
+  - **Draf localStorage otomatis** kunci `mintools.penawaran.draft.v1` (debounce 350 ms, flush saat tab disembunyikan/ditutup). Kunjungan pertama memakai data contoh dan tidak menulis ke storage sampai ada perubahan; data rusak/bukan objek/versi asing (bukan `version: 1`) aman fallback ke contoh. Status di toolbar: `Tersimpan otomatis di browser ini` / `Menyimpan…` / `Penyimpanan browser tidak tersedia`.
+  - **Mulai baru** (nomor naik, form kosong) dan **Muat contoh** bisa di-**Urungkan** lewat toast Base UI selama 8 detik; perubahan lain membatalkan undo. **Unduh PDF** = `window.print()` dengan judul dokumen sementara `<nomor> - <nama klien>` lalu dikembalikan setelah `afterprint`.
+  - CSS cetak sendiri (`quotation-print.css`) memakai `@page { size: A4; margin: 14mm 14mm 16mm }` dan `@media print` menyembunyikan shell/form/chrome pratinjau; hanya dokumen penawaran yang tercetak. Bottom action bar mobile (≤900 px): "Lihat pratinjau" + "Unduh PDF"; responsif tanpa overflow horizontal di 390 px.
+- **`/privasi` — Kebijakan Privasi.** 8 bagian, disesuaikan dengan fakta teknis sekarang: lokal-first, kunci `fakturin.invoice.draft.v2` + migrasi `fakturin.invoice.v1` dan kunci draf Surat Penawaran `mintools.penawaran.draft.v1`, belum ada akun/login/daftar minat/sinkronisasi, tanpa cookie pelacak, tanpa hotlink aset, kontak lewat kanal komunitas.
+- **404** berbahasa Indonesia dengan tautan ke beranda, Fakturin, dan Surat Penawaran.
+- Shell bersama di root layout: skip-link, ticker, header sticky (logo mintools, nav, CTA "Bikin invoice"), footer. Font lokal dimuat via `next/font/local`; tidak ada request eksternal (dibuktikan smoke test baseline). Footer "Produk" memuat tautan Buka Fakturin dan Surat Penawaran.
 
 ### Menambah tool atau kategori
 
@@ -95,9 +103,9 @@ Semua file hasil `npx shadcn@latest add ...` dan sudah di-theme ulang di sumbern
 | --- | --- |
 | `button.tsx` (Base UI Button) | atom `Button`/`ButtonLink` (varian zine: primary/accent/ink/magenta/ghost/outline/dashed/onDark/tool/link; ukuran small/medium/large/icon; hook `btn`, `btn--*` dipertahankan), `IconButton`, `ToastAction` |
 | `badge.tsx` (Base UI `useRender`) | atom `Badge` dengan varian `tone` (yellow/magenta/blue/green/orange/ink/cream) |
-| `input.tsx`, `textarea.tsx`, `label.tsx`, `field.tsx` | molekul `LabeledInput`, `LabeledTextarea` (dan `NumberField` lewat `LabeledInput`); `FieldGroup`/`Field`/`FieldLabel` dipakai di `InvoiceForm`, `TaxSection`, `PaymentSection` |
-| `toggle.tsx`, `toggle-group.tsx` (Base UI ToggleGroup) | chip preset pajak di `TaxSection` (`ToggleGroup` + `ToggleGroupItem`, `aria-pressed` tetap benar) |
-| `toast.tsx` (Base UI Toast, `toast.add()`) | `Toaster` dipasang di `AppProviders`; organism `Toast` menjadi jembatan state editor → toast manager untuk undo "Mulai baru"/"Muat contoh" |
+| `input.tsx`, `textarea.tsx`, `label.tsx`, `field.tsx` | molekul `LabeledInput`, `LabeledTextarea` (dan `NumberField` lewat `LabeledInput`); `FieldGroup`/`Field`/`FieldLabel` dipakai di `InvoiceForm`, `QuotationForm`, `TaxSection` (invoice & penawaran), `PaymentSection`, `TermsSection` |
+| `toggle.tsx`, `toggle-group.tsx` (Base UI ToggleGroup) | chip preset pajak di `TaxSection` invoice dan penawaran (`ToggleGroup` + `ToggleGroupItem`, `aria-pressed` tetap benar) |
+| `toast.tsx` (Base UI Toast, `toast.add()`) | `Toaster` dipasang di `AppProviders`; organism `Toast` menjadi jembatan state editor → toast manager untuk undo "Mulai baru"/"Muat contoh" di kedua tool |
 | `tooltip.tsx` (Base UI Tooltip) | `IconButton` (tombol hapus item); `TooltipProvider` dipasang di `AppProviders` |
 | `separator.tsx` | dipakai internal `field.tsx` (`FieldSeparator`) |
 
@@ -106,7 +114,7 @@ Semua file hasil `npx shadcn@latest add ...` dan sudah di-theme ulang di sumbern
 ### Yang memakai Tailwind/shaped shadcn vs yang tetap CSS
 
 - **Dimigrasi ke Tailwind + shadcn**: `Button`/`ButtonLink`, `IconButton` (+ Tooltip), `Badge`, `Eyebrow`, `Logo`, `TapeLabel` (baru; pengganti `.tape-label`), `LabeledInput`/`LabeledTextarea`/`NumberField`, chip pajak (`ToggleGroup`; molekul `ToggleChip` lama dihapus), `Toast` (Base UI Toast manager), `SiteHeader`, `SiteFooter`, `TickerBar`, `FieldGroup` di form. Hook class lama yang masih dirujuk aturan kontekstual fitur (`btn`, `btn--small`, `btn--large`, `tool-card--live .btn`, `eyebrow`, `badge`, `site-header`, `ticker`, dst.) dipertahankan.
-- **Tetap CSS kustom (khas museum-zine/cetak)**: `features/tool-catalog/ui/landing.css` (hero, bab, kartu pameran, FAQ, CTA), `entities/invoice/ui/invoice-document.css` (dokumen A4), `features/invoice-editor/ui/invoice-editor.css` (kartu form, item, ringkasan, panel pratinjau, override responsif tombol toolbar/mobile), `features/privacy-policy/ui/legal.css`, `shared/styles/base.css` (`@layer base`: reset tipografi, `.container`, skip-link, `.script`), `shared/styles/responsive.css` (bagian fitur), `features/invoice-editor/ui/invoice-print.css` (`@page` A4 + `@media print`).
+- **Tetap CSS kustom (khas museum-zine/cetak)**: `features/tool-catalog/ui/landing.css` (hero, bab, kartu pameran, FAQ, CTA), `entities/invoice/ui/invoice-document.css` (dokumen A4), `entities/quotation/ui/quotation-document.css` (blok syarat/catatan/tanda tangan penawaran; kelas dasar `.doc*` dipinjam dari dokumen invoice), `features/invoice-editor/ui/invoice-editor.css` (kartu form, item, ringkasan, panel pratinjau, override responsif tombol toolbar/mobile), `features/quotation-editor/ui/quotation-editor.css` (grid info penawaran, warna nomor bab, tinggi textarea syarat; kerangka memakai kelas bersama invoice-editor.css), `features/privacy-policy/ui/legal.css`, `shared/styles/base.css` (`@layer base`: reset tipografi, `.container`, skip-link, `.script`), `shared/styles/responsive.css` (bagian fitur), `features/invoice-editor/ui/invoice-print.css` dan `features/quotation-editor/ui/quotation-print.css` (`@page` A4 + `@media print`).
 - **`src/shared/ui/ui.css` dihapus** — seluruh isinya (ticker/header/logo/tombol/badge/eyebrow/tape/field/chip/icon-btn/toast) sudah pindah ke Tailwind + shadcn; `.field-note` pindah ke `invoice-editor.css`.
 
 ### Menambah komponen shadcn baru
@@ -131,6 +139,7 @@ mintools-web/
     layout.tsx                        # font lokal, metadata, AppProviders + AppShell, impor styles
     page.tsx                          # -> <LandingPage />
     invoice/page.tsx                  # -> <InvoiceEditorPage />
+    penawaran/page.tsx                # -> <QuotationEditorPage />
     privasi/page.tsx                  # -> <PrivacyPolicyPage />
     not-found.tsx
     icon.svg
@@ -144,6 +153,7 @@ mintools-web/
       tokens/{primitives,semantic,components}.css   # token 3 tier (sumber nilai)
       styles/{base,responsive}.css    # base (@layer base), responsif fitur
       lib/number.ts                   # toNumber gaya Indonesia, clamp (domain-agnostic)
+      lib/money.ts, date.ts, totals.ts # helper generik: Rupiah/qty/persen, tanggal ISO lokal + format Indonesia, calcTotals/taxDisplayLabel
       lib/utils.ts                    # re-export cn() dari paket "cn"
       api/{http.ts,query-client.ts}   # fetch wrapper + ApiError + factory QueryClient
       ui/
@@ -157,8 +167,12 @@ mintools-web/
       assets/fonts/                   # woff2 + lisensi OFL (disalin dari fakturin/assets/fonts)
     entities/
       invoice/
-        model/                        # types, limits, number, date, totals, state (logika murni)
+        model/                        # types, limits, number, date, totals, state (logika murni; helper generik di-re-export dari shared/lib)
         ui/InvoiceDocument.tsx + .css # UI entity-aware pratinjau A4 (CSS kustom)
+        index.ts                      # public API entity
+      quotation/
+        model/                        # types, limits, number, date, totals, state (nomor SP-<tahun>-<4 digit>, masa berlaku 14 hari, default PPN 11%)
+        ui/QuotationDocument.tsx + quotation-document.css  # pratinjau A4 penawaran (kelas dasar .doc* + blok syarat & tanda tangan)
         index.ts                      # public API entity
     features/
       tool-catalog/                   # landing hub: model/tools.ts (registry kategori + grouping) + ui/LandingPage.tsx + landing.css
@@ -168,9 +182,15 @@ mintools-web/
                                         # ItemsSection, TaxSection, PaymentSection, InvoicePreviewPanel
         ui/invoice-editor.css, invoice-print.css
         index.ts                      # public API: InvoiceEditorPage
+      quotation-editor/
+        model/                        # editor-reducer, draft-storage (mintools.penawaran.draft.v1), print-quotation, use-quotation-editor
+        ui/                           # QuotationEditorPage (client container), QuotationForm,
+                                        # ItemsSection, TaxSection, TermsSection, QuotationPreviewPanel
+        ui/quotation-editor.css, quotation-print.css
+        index.ts                      # public API: QuotationEditorPage
       privacy-policy/
       invoice-sync/                   # api/{invoice-api,invoice-queries}.ts + model/query-keys.ts
-  tests/                              # Vitest: 6 berkas, 49 tes
+  tests/                              # Vitest: 10 berkas, 92 tes
   scripts/smoke.mjs                   # smoke browser opsional
 ```
 
@@ -187,9 +207,9 @@ route / app   →  features  →  entities  →  shared/ui (shadcn/atom → mole
 - **Atoms** domain-agnostic dan presentasional: `Button`/`ButtonLink` (membungkus Button shadcn/Base UI; varian primary/accent/ink/magenta/ghost/outline/dashed/onDark ukuran small/medium/large, default `type="button"`), `IconButton` (label wajib; Tooltip shadcn), `Badge` (Badge shadcn), `Eyebrow`, `Icon` (SVG inline), `Logo`, `TapeLabel`. `ButtonLink`/`Logo` memakai `next/link` agar navigasi client-side; ini satu-satunya "pengetahuan navigasi" di atom.
 - **Molecules**: `LabeledInput`/`LabeledTextarea` (Field + FieldLabel + Input/Textarea shadcn, `htmlFor`/`id`, penanda opsional), `NumberField` (buffer teks lokal agar ketikan `1,5`/string kosong tidak dipaksa balik; nilai final tetap di reducer pemilik; sinkron saat blur/perubahan eksternal).
 - **Organisms generik**: `SiteHeader`, `SiteFooter`, `TickerBar`, `Toast` — menerima data lewat props; konten/nav milik app layer.
-- **Domain organisms** tinggal di feature: `InvoiceForm`, `ItemsSection`, `TaxSection`, `PaymentSection`, `InvoicePreviewPanel`; sedangkan `InvoiceDocument` ada di entity karena merupakan representasi model invoice yang dipakai ulang.
+- **Domain organisms** tinggal di feature: `InvoiceForm`, `ItemsSection`, `TaxSection`, `PaymentSection`, `InvoicePreviewPanel` (invoice) dan `QuotationForm`, `ItemsSection`, `TaxSection`, `TermsSection`, `QuotationPreviewPanel` (penawaran); sedangkan `InvoiceDocument` dan `QuotationDocument` ada di entity karena merupakan representasi model dokumen yang dipakai ulang.
 - **Template/app shell** ada di `src/app/layouts/AppShell.tsx`; **route** di `app/` hanya metadata + memanggil satu feature screen.
-- **Public API per slice**: `index.ts` di setiap level `shared/ui/*`, `entities/invoice`, `features/*`. Fitur hanya mengimpor entity lewat `entities/invoice/index.ts`.
+- **Public API per slice**: `index.ts` di setiap level `shared/ui/*`, `entities/invoice`, `entities/quotation`, `features/*`. Fitur hanya mengimpor entity lewat `entities/<nama>/index.ts`.
 - **Ditegakkan otomatis** lewat `eslint-plugin-boundaries@7.4.5` (`boundaries/dependencies`, alias `@/*` lewat `import/resolver` TypeScript). Kebijakan: shadcn → shadcn+shared; atom → shadcn+shared; molecule → atom+shadcn+shared; organism → atom+molecule+shadcn+shared; entity → shared UI (termasuk shadcn) + entity sendiri; feature → shared UI (termasuk shadcn) + entity **hanya `index.ts`** + fitur sendiri; route → app/shared UI (termasuk shadcn) + feature & entity **hanya `index.ts`**; app layer adalah composition root (boleh menyentuh CSS fitur). Impor CSS global dikumpulkan di `src/app/styles/load-styles.ts` agar route tidak perlu deep-import ke fitur.
 - **Token 3 tier**:
   1. `primitives.css` — nilai mentah palet museum-zine (krem `#FFF5DD`, tinta `#111111`, biru listrik `#0000F4`, hijau `#64A852`, magenta `#B82297`, oranye `#D35B2B`, kuning `#F4F242`, dll.), keluarga font, skala spasi/garis/gerak/z-index.
@@ -202,10 +222,10 @@ Pragmatisme: komponen generik kini berbasis Tailwind v4 + shadcn/ui; desain khas
 
 ## State & data lokal
 
-- **Form memakai React state/`useReducer`** (`src/features/invoice-editor/model/editor-reducer.ts`), bukan TanStack Form/Query. Reducer murni menerima action creator yang sudah menghitung `Date`/item baru; reducer tidak melakukan fetch/IO. Batas panjang teks, clamp pajak 0–100, diskon/harga non-negatif, item maks. 60, auto-shift jatuh tempo, dan invalidasi undo ada di sini dan diuji.
-- **LocalStorage**: kunci utama `fakturin.invoice.draft.v2` (JSON berisi state berbentuk `version: 1`, sama seperti prototipe). Bila v2 belum ada/rusak, kunci lama `fakturin.invoice.v1` dibaca dan dinormalisasi lalu otomatis ditulis ulang ke v2 saat ada perubahan; kunci lama tidak dihapus. Tidak ada data server/palsu yang disimpan seolah-olah di backend.
-- **Hydration aman SSR**: `useSyncExternalStore` membedakan snapshot server (`false`, placeholder "Menyiapkan editor invoice…") dan klien (`true`); pembacaan localStorage terjadi di inisialisasi state klien setelah hidrasi, sehingga tidak ada mismatch tanggal/ID. Bila storage diblokir/penuh, aplikasi tetap jalan dengan contoh dan status error.
-- **Undo** disimpan di state editor (`undo: { snapshot, message }`) untuk "Mulai baru"/"Muat contoh"; `Toast` meneruskan pesan + aksi ke Base UI Toast manager (8 detik untuk undo, 3,4 detik untuk pemberitahuan). Perubahan lain menutup toast tanpa memanggil `onDismiss`.
+- **Form memakai React state/`useReducer`** (`src/features/invoice-editor/model/editor-reducer.ts` dan `src/features/quotation-editor/model/editor-reducer.ts`), bukan TanStack Form/Query. Reducer murni menerima action creator yang sudah menghitung `Date`/item baru; reducer tidak melakukan fetch/IO. Helper generik angka/tanggal/total kini di `src/shared/lib/{money,date,totals}.ts`; entity invoice hanya me-re-export sehingga public API dan perilakunya tidak berubah. Batas panjang teks, clamp pajak 0–100, diskon/harga non-negatif, item maks. 60, auto-shift jatuh tempo (invoice) / masa berlaku +14 hari (penawaran), dan invalidasi undo ada di reducer dan diuji.
+- **LocalStorage**: invoice memakai kunci utama `fakturin.invoice.draft.v2` (JSON `version: 1`); bila belum ada/rusak, kunci lama `fakturin.invoice.v1` dibaca dan dinormalisasi lalu ditulis ulang ke v2 saat ada perubahan (kunci lama tidak dihapus). Surat Penawaran memakai kunci `mintools.penawaran.draft.v1`; hanya state `version: 1` yang diterima, sedangkan JSON rusak/bukan objek/versi asing diabaikan dan editor fallback ke data contoh. Tidak ada data server/palsu yang disimpan seolah-olah di backend.
+- **Hydration aman SSR**: `useSyncExternalStore` membedakan snapshot server (`false`, placeholder "Menyiapkan editor …") dan klien (`true`); pembacaan localStorage terjadi di inisialisasi state klien setelah hidrasi, sehingga tidak ada mismatch tanggal/ID. Bila storage diblokir/penuh, aplikasi tetap jalan dengan contoh dan status error.
+- **Undo** disimpan di state editor (`undo: { snapshot, message }`) untuk "Mulai baru"/"Muat contoh" di kedua tool; `Toast` meneruskan pesan + aksi ke Base UI Toast manager (8 detik untuk undo, 3,4 detik untuk pemberitahuan). Perubahan lain menutup toast tanpa memanggil `onDismiss`.
 
 ## Integrasi API & TanStack Query
 
@@ -219,7 +239,7 @@ Pragmatisme: komponen generik kini berbasis Tailwind v4 + shadcn/ui; desain khas
 
 ### Catatan belajar TanStack Query (singkat)
 
-- Query hanya untuk **server state** (data milik backend), bukan state form atau localStorage. Draf invoice tetap di reducer + localStorage.
+- Query hanya untuk **server state** (data milik backend), bukan state form atau localStorage. Draf invoice dan surat penawaran tetap di reducer + localStorage.
 - `queryKey` = alamat cache (contoh `['invoices','list']`); semua key dikumpulkan di `invoiceKeys`. `queryFn` menerima `{ signal }` untuk abort; `apiFetch` meneruskan `signal` ke `fetch`.
 - `staleTime` = berapa lama data dianggap segar; `gcTime` = berapa lama data tak terpakai disimpan di memori; `retry` = percobaan ulang saat gagal.
 - `queryOptions(...)` membuat definisi query yang bisa dipakai ulang oleh `useQuery` dan prefetch/invalidasi. `useQuery` mengembalikan `data`, `isPending`/`isLoading`, `isError`, `error`, `refetch`.
@@ -228,13 +248,13 @@ Pragmatisme: komponen generik kini berbasis Tailwind v4 + shadcn/ui; desain khas
 
 ## Pengujian & verifikasi
 
-Status setelah migrasi Tailwind v4 + shadcn/ui (1 Januari 2027):
+Status setelah Surat Penawaran menjadi tool live #2 (1 Januari 2027):
 
-- `npm run lint` — bersih (0 error, 0 warning), termasuk boundaries dengan tipe `shadcn` baru.
+- `npm run lint` — bersih (0 error, 0 warning), termasuk boundaries.
 - `npm run typecheck` — bersih (`tsc --noEmit`, strict).
-- `npm test` — **6 berkas, 49 tes lulus**: 16 tes inti invoice (port 15 tes `fakturin/tests/core.test.cjs`; tes `escapeHTML` diganti uji validasi ID item karena React JSX meng-escape teks otomatis), 13 reducer editor, 5 penyimpanan/migrasi draf, 7 `apiFetch`, 2 judul cetak, 6 katalog alat (semua tool berkategori terdaftar, total tetap 3, grouping mengikuti urutan registry, kategori kosong dilewati). Tes unit tidak bergantung pada markup sehingga tidak perlu diubah.
-- `npm run build` — sukses (Next 16.5.3 Turbopack): `/`, `/_not-found`, `/icon.svg`, `/invoice`, `/privasi` ter-prerender statis.
-- `npm run smoke` — **belum diverifikasi ulang setelah migrasi di sandbox ini**: Edge headless gagal dijalankan karena sandbox memblokir pipe/mojo proses (`FATAL ... Access is denied (0x5)` / `spawn EPERM`), dan approval akses penuh tidak tersedia. Skrip 23 langkah tidak diubah; ID, name, dan hook class yang dipakai selector smoke (`a.btn`, `.site-nav .nav-link`, `#invoice-form`, `input[inputmode="decimal"]`, `.doc__*`, `.save-state`, `.toast`, `.mobile-actions`, `.legal__body section`, dll.) dipertahankan. Baseline sebelum migrasi tercatat 23 langkah lulus (artefak lama di `test-output/` di-gitignore). Pada mesin dengan Edge normal, jalankan `npm run build && npm run start -- -p 4310` lalu `npm run smoke`.
+- `npm test` — **10 berkas, 92 tes lulus**: 16 tes inti invoice, 13 reducer editor invoice, 5 penyimpanan/migrasi draf invoice, 7 `apiFetch`, 2 judul cetak invoice, 8 katalog alat (dua tool live dengan tautan masing-masing, Kwitansi tetap kandidat, total tetap 3, grouping mengikuti urutan registry, kategori kosong dilewati), 18 tes inti penawaran (nomor `SP-<tahun>-<4 digit>`, tanggal & masa berlaku +14 hari, total/diskon/pajak/qty koma, normalisasi, versi asing), 6 penyimpanan draf penawaran, 13 reducer editor penawaran, 4 judul cetak penawaran (termasuk pemulihan `document.title` setelah `afterprint`/timeout). Tes unit tidak bergantung pada markup.
+- `npm run build` — sukses (Next 16.5.3 Turbopack): `/`, `/_not-found`, `/icon.svg`, `/invoice`, `/penawaran`, `/privasi` ter-prerender statis.
+- `npm run smoke` — **belum diverifikasi di sandbox ini**: Edge headless gagal dijalankan karena sandbox memblokir pipe/mojo proses (`FATAL ... Access is denied (0x5)` / `spawn EPERM`), dan approval akses penuh tidak tersedia. Skrip tetap 23 langkah untuk `/invoice` dan assertion katalog sudah disesuaikan ke dua tool live; hook class yang dipakai selector (`a.btn`, `.site-nav .nav-link`, `#invoice-form`, `input[inputmode="decimal"]`, `.doc__*`, `.save-state`, `.toast`, `.mobile-actions`, `.legal__body section`, dll.) dipertahankan. Pada mesin dengan Edge normal, jalankan `npm run build && npm run start -- -p 4310` lalu `npm run smoke`; verifikasi visual `/penawaran` (desktop & 390 px) serta dialog cetak/Simpan sebagai PDF juga belum dijalankan di sandbox ini.
 
 ### Catatan khusus sandbox pada konfigurasi
 
@@ -245,12 +265,13 @@ Status setelah migrasi Tailwind v4 + shadcn/ui (1 Januari 2027):
 
 ## Yang disederhanakan / diubah dari prototipe
 
-- **Harga/Pro, waitlist, dan modal daftar minat tidak diport** — belum ada backend, pembayaran, atau komitmen harga; landing diganti katalog alat mintools dengan Fakturin sebagai tool live dan dua kandidat soon. FAQ disesuaikan.
-- **Halaman privasi** diperbarui: tanpa Supabase, tanpa formulir daftar minat, tanpa email kontak fiktif; kunci storage faktual (`fakturin.invoice.draft.v2` + migrasi v1); menjelaskan belum ada akun/sinkronisasi dan bahwa halaman tidak memanggil API.
-- **Ticker dan footer bersama** untuk semua halaman (prototipe punya ticker/footer varian per halaman); skip-link mengarah ke `#main` (bukan langsung ke form invoice). Footer penuh juga tampil di `/invoice` (disembunyikan saat cetak).
+- **Harga/Pro, waitlist, dan modal daftar minat tidak diport** — belum ada backend, pembayaran, atau komitmen harga; landing memakai katalog alat mintools dengan Fakturin Invoice dan Surat Penawaran sebagai tool live #1/#2, sedangkan Kwitansi kandidat soon. FAQ disesuaikan.
+- **Halaman privasi** diperbarui: tanpa Supabase, tanpa formulir daftar minat, tanpa email kontak fiktif; kunci storage faktual (`fakturin.invoice.draft.v2` + migrasi v1 dan `mintools.penawaran.draft.v1`); menjelaskan belum ada akun/sinkronisasi dan bahwa halaman tidak memanggil API.
+- **Surat Penawaran** mengikuti pola Fakturin: entity + feature editor sendiri, localStorage sendiri, CSS dokumen/cetak sendiri (kelas dasar dokumen `.doc*` dipinjam agar visual selaras), dan nomor `SP-<tahun>-<4 digit>` yang naik saat "Mulai baru". Tidak ada sinkronisasi data antar-tool atau pengiriman ke API.
+- **Ticker dan footer bersama** untuk semua halaman (prototipe punya ticker/footer varian per halaman); skip-link mengarah ke `#main` (bukan langsung ke form invoice). Footer penuh juga tampil di `/invoice` dan `/penawaran` (disembunyikan saat cetak).
 - **Input angka** memakai teks + `inputMode` (`decimal`/`numeric`) bukan `type="number"`, agar koma desimal Indonesia dan ketikan antara tetap nyaman; nilai tetap dinormalisasi di reducer. Tanggal memakai input `date` native (format tampilan tanggal mengikuti locale browser; pratinjau selalu format Indonesia).
 - **"Muat contoh"** ditambahkan di toolbar pratinjau; prototipe hanya menampilkan contoh saat kunjungan pertama. Semua aksi mulai baru/muat contoh punya undo.
 - **State ditulis ulang** dari manipulasi DOM prototipe menjadi reducer + React; `escapeHTML` tidak diperlukan lagi (JSX meng-escape), sedangkan normalisasi ID item diuji. Fokus otomatis setelah tambah/hapus item dipertahankan.
 - **CSS/UI**: migrasi ke Tailwind CSS v4 + shadcn/ui (Base UI, base-nova). Komponen generik memakai shadcn yang di-theme ulang; `ui.css` dihapus; `ToggleChip` diganti `ToggleGroup`; toast kustom diganti Base UI Toast (`toast.add()`) dengan jembatan `Toast`; tombol ikon hapus kini memakai Tooltip. Blok harga & modal prototipe tidak dibawa; kelas khas landing/dokumen/form/legal/cetak tetap CSS. `@font-face` diganti `next/font/local`, tanpa hotlink.
-- **Cetak**: aturan cetak prototipe dipertahankan (A4, hanya `.doc`). Invoice dengan item sangat banyak (hingga 60) bisa berlanjut ke halaman berikutnya—tidak ada pemaksaan skala agar selalu satu halaman; invoice wajar (mis. contoh 2 item) muat satu halaman.
+- **Cetak**: aturan cetak prototipe dipertahankan (A4, hanya `.doc`). Invoice maupun Surat Penawaran dengan item sangat banyak (hingga 60) bisa berlanjut ke halaman berikutnya—tidak ada pemaksaan skala agar selalu satu halaman; dokumen wajar (mis. contoh 2 item) muat satu halaman. Judul sementara `<nomor> - <nama klien>` dipulihkan setelah `afterprint` dengan timeout pengaman 60 detik untuk browser mobile.
 - **API**: `invoice-sync` hanya contoh belum terpakai; tidak ada data server palsu.

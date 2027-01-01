@@ -41,13 +41,13 @@ export const metadata: Metadata = {
     template: '%s · mintools',
   },
   description:
-    'mintools mengumpulkan alat bantu rapi yang jalan di browser untuk siapa saja—pekerja lepas, usaha kecil, pelajar, tim, sampai kebutuhan harian. Alat pertama: Fakturin Invoice—generator invoice gratis, tanpa daftar, data tetap di browser.',
+    'mintools mengumpulkan alat bantu rapi yang jalan di browser untuk siapa saja—pekerja lepas, usaha kecil, pelajar, tim, sampai kebutuhan harian. Fakturin Invoice dan Surat Penawaran sudah live: bikin invoice dan penawaran profesional, unduh PDF, tanpa daftar, data tetap di browser.',
   applicationName: 'mintools',
-  keywords: ['alat bantu online', 'alat bantu browser', 'alat bantu kerja', 'invoice gratis', 'Fakturin', 'mintools', 'generator invoice', 'tanpa daftar'],
+  keywords: ['alat bantu online', 'alat bantu browser', 'alat bantu kerja', 'invoice gratis', 'Fakturin', 'mintools', 'generator invoice', 'surat penawaran', 'penawaran harga', 'generator surat penawaran', 'tanpa daftar'],
   openGraph: {
     title: 'mintools — Alat bantu rapi di browser',
     description:
-      'Alat bantu rapi di browser untuk siapa saja. Fakturin Invoice sudah live: bikin invoice profesional, unduh PDF, tanpa daftar. Data tetap di browser.',
+      'Alat bantu rapi di browser untuk siapa saja. Fakturin Invoice dan Surat Penawaran sudah live: bikin invoice dan penawaran profesional, unduh PDF, tanpa daftar. Data tetap di browser.',
     type: 'website',
     locale: 'id_ID',
   },

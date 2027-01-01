@@ -12,20 +12,22 @@ export function PrivacyPolicyPage() {
           Terakhir diperbarui: <time dateTime="2027-01-01">1 Januari 2027</time>
         </p>
         <p className="legal__lead">
-          Data invoice yang kamu isi di Fakturin tetap di browser perangkatmu. Saat ini mintools
-          belum punya akun, tidak memasang cookie pelacak, dan tidak mengirim data invoicemu ke
-          server.
+          Data yang kamu isi di Fakturin Invoice dan Surat Penawaran tetap di browser perangkatmu.
+          Saat ini mintools belum punya akun, tidak memasang cookie pelacak, dan tidak mengirim data
+          dokumenmu ke server.
         </p>
       </div>
 
       <div className="legal__body">
         <section>
-          <h2>1. Data yang kamu masukkan ke invoice</h2>
+          <h2>1. Data yang kamu masukkan ke invoice dan surat penawaran</h2>
           <p>
             Saat memakai Fakturin Invoice, kamu bisa mengisi nama, nama usaha, email, nomor telepon,
             alamat, data klien, rincian item, harga, diskon, pajak, informasi rekening, dan catatan.
-            Data tersebut kamu masukkan sendiri dan kamu tentukan siapa yang menerimanya lewat PDF
-            atau salinan invoice yang kamu kirim.
+            Saat memakai Surat Penawaran, kamu bisa mengisi data usaha, data calon klien, nomor,
+            tanggal terbit, masa berlaku, rincian item, harga, diskon, pajak, syarat &amp; ketentuan,
+            dan catatan. Data tersebut kamu masukkan sendiri dan kamu tentukan siapa yang menerimanya
+            lewat PDF atau salinan dokumen yang kamu kirim.
           </p>
         </section>
 
@@ -33,10 +35,11 @@ export function PrivacyPolicyPage() {
           <h2>2. Disimpan di browser, bukan di server kami</h2>
           <p>
             Data invoice disimpan di <em>local storage</em> browser dengan kunci{' '}
-            <code>fakturin.invoice.draft.v2</code>, di perangkat yang kamu pakai. Data ini tidak
-            dikirim ke server mintools dan tidak bisa kami lihat. Draf dari kunci versi lama{' '}
-            <code>fakturin.invoice.v1</code> dibaca otomatis lalu ditulis ulang ke kunci baru, juga
-            tanpa dikirim ke mana pun. Karena tersimpan per browser dan perangkat, datamu tidak
+            <code>fakturin.invoice.draft.v2</code>, sedangkan draf Surat Penawaran disimpan dengan
+            kunci <code>mintools.penawaran.draft.v1</code>, di perangkat yang kamu pakai. Data ini
+            tidak dikirim ke server mintools dan tidak bisa kami lihat. Draf invoice dari kunci versi
+            lama <code>fakturin.invoice.v1</code> dibaca otomatis lalu ditulis ulang ke kunci baru,
+            juga tanpa dikirim ke mana pun. Karena tersimpan per browser dan perangkat, datamu tidak
             otomatis tersedia di browser atau perangkat lain.
           </p>
           <p>
@@ -49,9 +52,9 @@ export function PrivacyPolicyPage() {
         <section>
           <h2>3. Akun, sinkronisasi, dan fitur mendatang</h2>
           <p>
-            Fakturin versi ini dapat dipakai penuh tanpa akun. Belum ada login, formulir daftar
-            minat, atau sinkronisasi ke server. Halaman-halaman ini tidak memanggil API mintools;
-            semua fitur inti berjalan di browser.
+            Fakturin Invoice dan Surat Penawaran versi ini dapat dipakai penuh tanpa akun. Belum ada
+            login, formulir daftar minat, atau sinkronisasi ke server. Halaman-halaman ini tidak
+            memanggil API mintools; semua fitur inti berjalan di browser.
           </p>
           <p>
             Bila nanti fitur akun atau sinkronisasi opsional tersedia, data hanya dikirim setelah
@@ -83,9 +86,10 @@ export function PrivacyPolicyPage() {
           <h2>6. Keamanan dan batasan data</h2>
           <p>
             Data yang tersimpan di browser mengikuti keamanan perangkat dan browser yang kamu pakai.
-            Jangan memasukkan informasi yang tidak perlu ke invoice, seperti password, PIN, nomor
-            kartu kredit, atau data pribadi sensitif lainnya. Invoice Fakturin adalah dokumen
-            komersial, bukan pengganti faktur pajak atau dokumen resmi lain yang diatur khusus.
+            Jangan memasukkan informasi yang tidak perlu ke invoice atau surat penawaran, seperti
+            password, PIN, nomor kartu kredit, atau data pribadi sensitif lainnya. Invoice Fakturin
+            dan Surat Penawaran adalah dokumen komersial, bukan pengganti faktur pajak atau dokumen
+            resmi lain yang diatur khusus.
           </p>
         </section>
 
@@ -114,6 +118,10 @@ export function PrivacyPolicyPage() {
         </ButtonLink>
         <ButtonLink href="/invoice" variant="primary">
           Bikin invoice gratis
+          <Icon name="arrow-right" size={17} />
+        </ButtonLink>
+        <ButtonLink href="/penawaran" variant="ink">
+          Bikin surat penawaran
           <Icon name="arrow-right" size={17} />
         </ButtonLink>
       </div>

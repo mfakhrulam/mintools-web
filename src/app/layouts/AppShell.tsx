@@ -19,6 +19,7 @@ const FOOTER_COLUMNS: readonly FooterColumn[] = [
     title: 'Produk',
     links: [
       { href: '/invoice', label: 'Buka Fakturin' },
+      { href: '/penawaran', label: 'Surat Penawaran' },
       { href: '/#alat', label: 'Koleksi alat' },
       { href: '/privasi', label: 'Kebijakan privasi' },
     ],
@@ -45,16 +46,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         Lewati ke konten utama
       </a>
       <TickerBar
-        lead="Fakturin Invoice sudah live"
+        lead="Fakturin Invoice & Surat Penawaran sudah live"
         extras={['Tanpa daftar', 'Data tetap di browser']}
-        link={{ href: '/invoice', label: 'Coba sekarang →' }}
+        link={{ href: '/#alat', label: 'Lihat dua tool →' }}
       />
       <SiteHeader navItems={NAV_ITEMS} cta={{ href: '/invoice', label: 'Bikin invoice' }} />
       <main id="main" tabIndex={-1}>
         {children}
       </main>
       <SiteFooter
-        description="Alat bantu rapi di browser untuk siapa saja. Alat pertama: Fakturin Invoice—gratis, tanpa daftar, data tetap di browser."
+        description="Alat bantu rapi di browser untuk siapa saja. Fakturin Invoice dan Surat Penawaran—gratis, tanpa daftar, data tetap di browser."
         columns={FOOTER_COLUMNS}
         legalLeft={`© ${year} mintools. Proyek indie yang sedang bertumbuh.`}
         legalRight="Dibuat untuk siapa saja yang perlu beres."
