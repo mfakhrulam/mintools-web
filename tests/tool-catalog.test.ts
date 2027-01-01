@@ -34,10 +34,10 @@ describe('katalog alat mintools', () => {
     expect(groups[0].tools.map((tool) => tool.id)).toEqual(CATALOG_TOOLS.map((tool) => tool.id));
   });
 
-  it('ada dua tool live dengan tautan masing-masing: Fakturin Invoice dan Surat Penawaran', () => {
+  it('tiga tool live ber-href masing-masing: Fakturin Invoice, Surat Penawaran, dan Kwitansi', () => {
     const live = CATALOG_TOOLS.filter((tool) => tool.status === 'live');
-    expect(live).toHaveLength(2);
-    expect(live.map((tool) => tool.id)).toEqual(['fakturin-invoice', 'surat-penawaran']);
+    expect(live).toHaveLength(3);
+    expect(live.map((tool) => tool.id)).toEqual(['fakturin-invoice', 'surat-penawaran', 'kwitansi']);
     for (const tool of live) {
       expect(tool.href?.trim()).toBeTruthy();
       expect(tool.ctaLabel?.trim()).toBeTruthy();
@@ -46,17 +46,23 @@ describe('katalog alat mintools', () => {
     }
     expect(live.find((tool) => tool.id === 'fakturin-invoice')?.href).toBe('/invoice');
     expect(live.find((tool) => tool.id === 'surat-penawaran')?.href).toBe('/penawaran');
+    expect(live.find((tool) => tool.id === 'kwitansi')?.href).toBe('/kwitansi');
     expect(live.find((tool) => tool.id === 'surat-penawaran')?.name).toBe('Surat Penawaran');
+    expect(live.find((tool) => tool.id === 'kwitansi')?.name).toBe('Kwitansi');
+    expect(live.find((tool) => tool.id === 'kwitansi')?.ctaLabel).toBe('Buka Kwitansi');
+    expect(live.find((tool) => tool.id === 'kwitansi')?.kicker).toBe(
+      'Bukti pembayaran · status live',
+    );
   });
 
-  it('Kwitansi tetap kandidat (soon) tanpa tautan', () => {
+  it('tidak ada lagi kandidat (soon); semua tool live punya tautan dan CTA', () => {
     const soon = CATALOG_TOOLS.filter((tool) => tool.status === 'soon');
-    expect(soon).toHaveLength(1);
-    const kwitansi = soon[0];
-    expect(kwitansi.id).toBe('kwitansi');
-    expect(kwitansi.kicker).toMatch(/kandidat/i);
-    expect(kwitansi.href).toBeUndefined();
-    expect(kwitansi.ctaLabel).toBeUndefined();
+    expect(soon).toHaveLength(0);
+    expect(CATALOG_TOOLS.every((tool) => tool.status === 'live')).toBe(true);
+    expect(CATALOG_TOOLS.every((tool) => Boolean(tool.href && tool.ctaLabel))).toBe(true);
+    for (const tool of CATALOG_TOOLS) {
+      expect(tool.kicker).not.toMatch(/kandidat|segera/i);
+    }
   });
 
   it('urutan grup mengikuti registry, bukan urutan tool', () => {

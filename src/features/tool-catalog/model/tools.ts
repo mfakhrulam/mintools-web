@@ -38,7 +38,7 @@ export interface CatalogTool {
   ctaLabel?: string;
 }
 
-/** Katalog statis (konten, bukan data server). Fakturin & Surat Penawaran live; Kwitansi kandidat. */
+/** Katalog statis (konten, bukan data server). Fakturin, Surat Penawaran, & Kwitansi live. */
 export const CATALOG_TOOLS: readonly CatalogTool[] = [
   {
     id: 'fakturin-invoice',
@@ -74,14 +74,16 @@ export const CATALOG_TOOLS: readonly CatalogTool[] = [
     id: 'kwitansi',
     index: '03',
     name: 'Kwitansi',
-    kicker: 'Bukti pembayaran · kandidat',
+    kicker: 'Bukti pembayaran · status live',
     description:
-      'Terbitkan kwitansi rapi untuk pembayaran yang sudah masuk, lengkap dengan nomor dan keterangan.',
-    bullets: ['Nomor berurutan', 'Total & keterangan bayar', 'Cetak / simpan PDF'],
-    status: 'soon',
+      'Buat kwitansi rapi untuk pembayaran yang sudah diterima—terbilang Rupiah otomatis, pratinjau A4, siap dicetak atau disimpan PDF.',
+    bullets: ['Terbilang Rupiah otomatis', 'Nomor KW- berurutan & metode bayar', 'Pratinjau A4 & simpan PDF'],
+    status: 'live',
     category: 'dokumen-administrasi',
     artTone: 'magenta',
     glyph: 'Kw',
+    href: '/kwitansi',
+    ctaLabel: 'Buka Kwitansi',
   },
 ];
 

@@ -1,0 +1,83 @@
+/* Cetak / simpan PDF Kwitansi: satu halaman A4, hanya dokumen kwitansi yang
+   tercetak. Aturan @page sama dengan invoice & penawaran; daftar elemen yang
+   disembunyikan mencakup shell, form, dan chrome pratinjau. */
+@page { size: A4; margin: 14mm 14mm 16mm; }
+
+@media print {
+  html, body { background: var(--color-paper) !important; }
+  html { scroll-behavior: auto; }
+  body { font-size: 10.5pt; }
+
+  .ticker,
+  .site-header,
+  .site-footer,
+  .mobile-actions,
+  .tool-intro,
+  .form-col,
+  .preview-head,
+  .preview-toolbar,
+  .toolbar-note,
+  .preview-hint,
+  .toast,
+  .skip-link,
+  .noscript-note,
+  .sample-banner { display: none !important; }
+
+  .container, .tool-shell, .tool-layout {
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: none !important;
+  }
+  .preview-col, .paper-wrap {
+    display: block !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    color: var(--color-ink) !important;
+  }
+
+  .doc {
+    display: block !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: var(--color-ink) !important;
+    font-family: var(--font-body) !important;
+    font-size: 10.5pt !important;
+    line-height: 1.5 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .doc__header, .kw__row, .kw__amount, .kw__closing, .kw__sign, .kw__notes {
+    break-inside: avoid;
+  }
+  .doc__header--kwitansi .doc__title { color: var(--color-accent-blue) !important; }
+  .kw__amount-box {
+    background: var(--color-accent-yellow) !important;
+    border: 2px solid var(--color-ink) !important;
+    box-shadow: none !important;
+  }
+  .kw__amount-label { color: var(--color-ink-soft) !important; }
+  .kw__amount-value { color: var(--color-ink) !important; }
+  .kw__stamp {
+    color: var(--color-accent-magenta) !important;
+    border-color: var(--color-accent-magenta) !important;
+    opacity: 1 !important;
+  }
+  .doc__footer { padding-top: 18px; }
+  a { color: inherit !important; text-decoration: none !important; }
+  .page-app { padding-bottom: 0 !important; }
+}

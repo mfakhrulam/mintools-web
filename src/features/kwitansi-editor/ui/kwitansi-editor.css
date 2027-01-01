@@ -1,0 +1,43 @@
+/* Gaya feature kwitansi-editor (Kwitansi).
+   Kerangka kartu form, panel pratinjau, dan toolbar memakai kelas bersama yang
+   didefinisikan invoice-editor.css supaya ketiga tool konsisten. File ini hanya
+   menambah bagian khas kwitansi: warna nomor bab dan kotak terbilang. */
+
+/* Warna nomor bab mengikuti urutan kartu (sama dengan invoice & penawaran). */
+#kwitansi-form > .form-card:nth-of-type(1) .step-num { background: var(--color-accent-yellow); color: var(--color-ink); }
+#kwitansi-form > .form-card:nth-of-type(2) .step-num { background: var(--color-accent-blue); color: var(--color-surface); }
+#kwitansi-form > .form-card:nth-of-type(3) .step-num { background: var(--color-accent-magenta); color: var(--color-paper); }
+#kwitansi-form > .form-card:nth-of-type(4) .step-num { background: var(--color-accent-orange); color: var(--color-ink); }
+#kwitansi-form > .form-card:nth-of-type(5) .step-num { background: var(--color-accent-green); color: var(--color-ink); }
+#kwitansi-form > .form-card:nth-of-type(6) .step-num { background: var(--color-ink); color: var(--color-accent-yellow); }
+
+/* Kotak terbilang di bawah input jumlah (memakai kerangka .mini-totals). */
+.kw-terbilang__label {
+  margin: 4px 0 -4px;
+  padding-top: 10px;
+  border-top: 2px solid var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: .6rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--color-on-dark-muted);
+}
+.kw-terbilang__words {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: .86rem;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--color-accent-yellow);
+  overflow-wrap: anywhere;
+}
+
+#purpose { min-height: 74px; }
+
+@media (max-width: 640px) {
+  #purpose { min-height: 88px; }
+  .kw-terbilang__words { font-size: .8rem; }
+}

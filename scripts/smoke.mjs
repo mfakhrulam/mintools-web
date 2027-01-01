@@ -25,6 +25,7 @@ const CDP_URL = process.env.SMOKE_CDP_URL;
 const DRAFT_KEY = 'fakturin.invoice.draft.v2';
 const LEGACY_KEY = 'fakturin.invoice.v1';
 const QUOTATION_DRAFT_KEY = 'mintools.penawaran.draft.v1';
+const KWITANSI_DRAFT_KEY = 'mintools.kwitansi.draft.v1';
 mkdirSync(OUT_DIR, { recursive: true });
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -104,6 +105,16 @@ const waitQuotationDraft = (predicate, label) =>
     const draft = await readQuotationDraft();
     return draft && predicate(draft) ? draft : null;
   }, label);
+const readKwitansiDraft = () =>
+  page.evaluate((key) => {
+    const raw = window.localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  }, KWITANSI_DRAFT_KEY);
+const waitKwitansiDraft = (predicate, label) =>
+  waitFor(async () => {
+    const draft = await readKwitansiDraft();
+    return draft && predicate(draft) ? draft : null;
+  }, label);
 async function assertNoHorizontalOverflow(label) {
   const { scrollWidth, innerWidth } = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
@@ -127,22 +138,26 @@ try {
   console.log(`Smoke test ${BASE_URL} (${CDP_URL ? `CDP ${CDP_URL}` : 'launch browser'})`);
 
   /* ------------------------------ landing / ------------------------------ */
-  await step('landing: judul, hero, CTA, dan 3 kartu alat (2 live, 1 kandidat) ter-render', async () => {
+  await step('landing: judul, hero, CTA, dan 3 kartu alat live ter-render', async () => {
     const response = await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
     assert.equal(response.status(), 200);
     assert.match(await page.title(), /mintools/);
     assert.match(await textOf(page.locator('h1')), /alat rapi\./i);
     await waitText(page.locator('.hero__big'), 'Alat rapi.', 'hero big');
     assert.equal(await page.locator('.tool-card').count(), 3);
-    assert.equal(await page.locator('.tool-card--live').count(), 2);
+    assert.equal(await page.locator('.tool-card--live').count(), 3);
+    assert.equal(await page.locator('.tool-card--soon').count(), 0);
     assert.match(await textOf(page.locator('.tool-card--live').first()), /Fakturin Invoice/i);
-    assert.match(await textOf(page.locator('.tool-card--live').last()), /Surat Penawaran/i);
+    assert.match(await textOf(page.locator('.tool-card--live').last()), /Kwitansi/i);
     assert.equal(
       await page.locator('.tool-card--live a.btn', { hasText: 'Surat Penawaran' }).getAttribute('href'),
       '/penawaran',
     );
-    assert.match(await textOf(page.locator('.tool-card--soon').first()), /Kwitansi/i);
-    assert.equal(await page.locator('.tool-card__status--soon').count(), 1);
+    assert.equal(
+      await page.locator('.tool-card--live a.btn', { hasText: 'Kwitansi' }).getAttribute('href'),
+      '/kwitansi',
+    );
+    assert.equal(await page.locator('.tool-card__status--soon').count(), 0);
     const cta = page.locator('a.btn', { hasText: 'Buka Fakturin Invoice' }).first();
     assert.equal(await cta.getAttribute('href'), '/invoice');
     assert.equal(await page.locator('.site-nav a.nav-link').count(), 4);
@@ -175,16 +190,16 @@ try {
     await screenshot('03-invoice-desktop.png', { fullPage: true });
   });
 
-  await step('mengedit data usaha → pratinjau live & auto-save localStorage v2', async () => {
+  await step('mengedit data usaha → pratinjau live, banner contoh hilang, auto-save localStorage v2', async () => {
     await page.locator('#from-name').fill('Studio Uji');
     await waitText(page.locator('.doc__sender-name'), 'Studio Uji', 'nama penerbit di pratinjau');
     const draft = await waitDraft(
-      (value) => value.from?.name === 'Studio Uji' && value.sampleMode === true,
+      (value) => value.from?.name === 'Studio Uji' && value.sampleMode === false,
       'draf v2 berisi perubahan',
     );
     assert.equal(draft.version, 1);
     await waitSaved();
-    assert.equal(await page.locator('.sample-banner').isVisible(), true);
+    assert.equal(await page.locator('.sample-banner').count(), 0);
   });
 
   await step('qty desimal koma (1,5) dihitung benar, lalu kembali ke 2', async () => {
@@ -326,19 +341,19 @@ try {
         value.discount === 0,
       'draf final berisi semua perubahan',
     );
-    assert.equal(draft.sampleMode, true);
+    assert.equal(draft.sampleMode, false);
     assert.equal(draft.notes.length > 0, true);
   });
 
-  await step('Mulai baru → nomor 0001, form kosong, toast + Urungkan memulihkan', async () => {
+  await step('Mulai baru → nomor naik dari draf yang diedit, form kosong, toast + Urungkan memulihkan', async () => {
     await page.locator('.preview-toolbar').getByRole('button', { name: 'Mulai baru' }).click();
     await waitFor(async () => (await page.locator('#from-name').inputValue()) === '', 'form kosong');
-    await waitFor(async () => /^INV-\d{4}-0001$/.test(await page.locator('#invoice-number').inputValue()), 'nomor 0001');
+    await waitValue(page.locator('#invoice-number'), 'INV-UJI-0043', 'nomor invoice naik dari draf yang diedit');
     assert.equal(await page.locator('.sample-banner').count(), 0);
     assert.equal(await itemBlocks.count(), 1);
     const toast = page.locator('.toast');
     await waitFor(async () => (await toast.count()) === 1, 'toast muncul');
-    assert.match(await textOf(toast), /Formulir kosong siap diisi\./);
+    assert.match(await textOf(toast), /Invoice baru dibuat\. Nomor invoice sudah dinaikkan\./);
     await toast.getByRole('button', { name: 'Urungkan' }).click();
     await waitValue(page.locator('#invoice-number'), 'INV-UJI-0042', 'nomor lama dipulihkan');
     assert.equal(await page.locator('#from-name').inputValue(), 'Studio Uji');
@@ -367,7 +382,7 @@ try {
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForSelector('#invoice-form');
     await waitValue(page.locator('#from-name'), 'Studio Persisten', 'nama bertahan setelah reload');
-    assert.ok(await page.locator('.sample-banner').isVisible());
+    assert.equal(await page.locator('.sample-banner').count(), 0);
     await waitText(total, 'Rp 3.552.000', 'total bertahan setelah reload');
   });
 
@@ -475,7 +490,7 @@ try {
     await firstBlock.locator('input[inputmode="decimal"]').fill('1,5');
     await waitText(page.locator('.doc__grand-total span').last(), 'Rp 4.939.500', 'total dengan qty 1,5');
     const draft = await waitQuotationDraft(
-      (value) => value.from?.name === 'Studio Uji' && value.items?.[0]?.qty === 1.5 && value.sampleMode === true,
+      (value) => value.from?.name === 'Studio Uji' && value.items?.[0]?.qty === 1.5 && value.sampleMode === false,
       'draf penawaran tersimpan',
     );
     assert.equal(draft.version, 1);
@@ -547,19 +562,16 @@ try {
     });
   });
 
-  await step('penawaran: Mulai baru mengosongkan form, toast + Urungkan memulihkan', async () => {
+  await step('penawaran: Mulai baru menaikkan nomor dari draf yang diedit, toast + Urungkan memulihkan', async () => {
     await page.locator('.preview-toolbar').getByRole('button', { name: 'Mulai baru' }).click();
     await waitFor(async () => (await page.locator('#from-name').inputValue()) === '', 'form penawaran kosong');
-    await waitFor(
-      async () => /^SP-\d{4}-0001$/.test(await page.locator('#quotation-number').inputValue()),
-      'nomor penawaran mulai dari 0001 (dari contoh)',
-    );
+    await waitValue(page.locator('#quotation-number'), 'SP-UJI-0043', 'nomor penawaran naik dari draf yang diedit');
     assert.equal(await page.locator('.sample-banner').count(), 0);
     assert.equal(await page.locator('#items-list .item-block').count(), 1);
     assert.equal(await page.locator('#tax-rate').inputValue(), '11');
     const toast = page.locator('.toast');
     await waitFor(async () => (await toast.count()) === 1, 'toast penawaran muncul');
-    assert.match(await textOf(toast), /Formulir kosong siap diisi\./);
+    assert.match(await textOf(toast), /Penawaran baru dibuat\. Nomor penawaran sudah dinaikkan\./);
     await toast.getByRole('button', { name: 'Urungkan' }).click();
     await waitValue(page.locator('#quotation-number'), 'SP-UJI-0042', 'nomor penawaran lama dipulihkan');
     assert.equal(await page.locator('#from-name').inputValue(), 'Studio Uji');
@@ -584,7 +596,7 @@ try {
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForSelector('#quotation-form');
     await waitValue(page.locator('#from-name'), 'Studio Persisten', 'nama bertahan setelah reload');
-    assert.ok(await page.locator('.sample-banner').isVisible());
+    assert.equal(await page.locator('.sample-banner').count(), 0);
     await waitText(page.locator('.doc__grand-total span').last(), 'Rp 4.939.500', 'total bertahan setelah reload');
   });
 
@@ -633,6 +645,183 @@ try {
     await page.setViewportSize({ width: 1440, height: 1000 });
   });
 
+  /* ------------------------------ /kwitansi ------------------------------ */
+  await step('kwitansi: kunjungan pertama contoh tampil, terbilang benar, belum ada draf', async () => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    const response = await page.goto(`${BASE_URL}/kwitansi`, { waitUntil: 'networkidle' });
+    assert.equal(response.status(), 200);
+    assert.match(await page.title(), /Kwitansi/);
+    await page.waitForSelector('#kwitansi-form');
+    assert.ok(await page.locator('.sample-banner').isVisible());
+    await waitText(page.locator('.doc__title'), 'Kwitansi', 'judul dokumen kwitansi');
+    assert.match(await page.locator('#kwitansi-number').inputValue(), /^KW-\d{4}-0001$/);
+    assert.equal(await page.locator('#payer-name').inputValue(), 'PT Nusantara Kopi');
+    assert.equal(await page.locator('#amount').inputValue(), '2500000');
+    await waitText(page.locator('.kw__amount-value'), 'Rp 2.500.000', 'jumlah contoh kwitansi');
+    await waitText(page.locator('.kw__words'), 'Dua juta lima ratus ribu rupiah', 'terbilang contoh kwitansi');
+    assert.ok(await page.locator('.kw__stamp').isVisible());
+    assert.equal(await readKwitansiDraft(), null);
+    await screenshot('12-kwitansi-desktop.png', { fullPage: true });
+  });
+
+  await step('kwitansi: edit pembayar & jumlah → pratinjau live, terbilang ikut berubah, auto-save', async () => {
+    await page.locator('#payer-name').fill('PT Uji Sejahtera');
+    await waitText(page.locator('.kw__payer'), 'PT Uji Sejahtera', 'pembayar di pratinjau kwitansi');
+    await page.locator('#amount').fill('1250000');
+    await waitText(page.locator('.kw__amount-value'), 'Rp 1.250.000', 'jumlah kwitansi berubah');
+    await waitText(page.locator('.kw__words'), 'Satu juta dua ratus lima puluh ribu rupiah', 'terbilang ikut berubah');
+    const draft = await waitKwitansiDraft(
+      (value) =>
+        value.payerName === 'PT Uji Sejahtera' &&
+        value.amount === 1250000 &&
+        value.sampleMode === false,
+      'draf kwitansi tersimpan',
+    );
+    assert.equal(draft.version, 1);
+    await waitSaved();
+    assert.equal(await page.locator('.sample-banner').count(), 0);
+    await screenshot('13-kwitansi-terisi-desktop.png', { fullPage: true });
+  });
+
+  await step('kwitansi: metode QRIS, detail, referensi, tujuan, penerima, tempat, tanggal & catatan tampil di pratinjau', async () => {
+    const qris = page.getByRole('button', { name: 'QRIS', exact: true });
+    await qris.click();
+    await waitFor(async () => (await qris.getAttribute('aria-pressed')) === 'true', 'QRIS terpilih');
+    await page.locator('#payment-detail').fill('QRIS BCA · Ref 8891');
+    await page.locator('#reference').fill('INV-2027-0007');
+    await page.locator('#purpose').fill('Pelunasan jasa pembuatan landing page');
+    await page.locator('#recipient-name').fill('Raka Pratama');
+    await page.locator('#recipient-title').fill('Pemilik Studio Raka');
+    await page.locator('#place').fill('Bandung');
+    await page.locator('#notes').fill('Terima kasih atas pembayaran.');
+    await page.locator('#received-date').fill('2027-02-10');
+    await waitText(page.locator('.kw__purpose'), 'Pelunasan jasa pembuatan landing page', 'tujuan pembayaran kwitansi');
+    await waitText(page.locator('.kw__pay dd').nth(0), 'QRIS', 'metode QRIS di pratinjau kwitansi');
+    await waitText(page.locator('.kw__pay dd').nth(1), 'QRIS BCA · Ref 8891', 'detail pembayaran di pratinjau kwitansi');
+    await waitText(page.locator('.kw__pay dd').nth(2), 'INV-2027-0007', 'referensi invoice di pratinjau kwitansi');
+    await waitText(page.locator('.doc__dates dd'), '10 Februari 2027', 'tanggal terima di pratinjau kwitansi');
+    await waitText(page.locator('.kw__sign-place'), 'Bandung, 10 Februari 2027', 'tempat & tanggal tanda tangan kwitansi');
+    await waitText(page.locator('.kw__sign-name'), 'Raka Pratama', 'nama penerima kwitansi');
+    await waitText(page.locator('.kw__sign-title'), 'Pemilik Studio Raka', 'jabatan penerima kwitansi');
+    await waitText(page.locator('.kw__notes p'), 'Terima kasih atas pembayaran.', 'catatan kwitansi');
+  });
+
+  await step('kwitansi: nomor kosong diisi ulang saat blur; nomor kustom tampil di pratinjau', async () => {
+    const number = page.locator('#kwitansi-number');
+    await number.fill('');
+    await number.blur();
+    await waitFor(async () => /^KW-\d{4}-0001$/.test(await number.inputValue()), 'nomor kwitansi otomatis');
+    const fallback = await number.inputValue();
+    await waitText(page.locator('.doc__number'), fallback, 'nomor fallback di pratinjau kwitansi');
+    await number.fill('KW-UJI-0042');
+    await waitText(page.locator('.doc__number'), 'KW-UJI-0042', 'nomor kustom di pratinjau kwitansi');
+  });
+
+  await step('kwitansi: Unduh PDF memanggil window.print dengan judul berkas benar', async () => {
+    await page.evaluate(() => {
+      window.__originalTitle = document.title;
+      window.__printedTitle = null;
+      window.print = () => {
+        window.__printedTitle = document.title;
+      };
+    });
+    await page.locator('.preview-toolbar').getByRole('button', { name: 'Unduh PDF' }).click();
+    const printed = await waitFor(
+      async () => page.evaluate(() => window.__printedTitle),
+      'window.print kwitansi terpanggil',
+    );
+    assert.equal(printed, 'KW-UJI-0042 - PT Uji Sejahtera');
+    await page.evaluate(() => {
+      document.title = window.__originalTitle;
+    });
+  });
+
+  await step('kwitansi: Mulai baru menaikkan nomor dari draf yang diedit, toast + Urungkan memulihkan', async () => {
+    await page.locator('.preview-toolbar').getByRole('button', { name: 'Mulai baru' }).click();
+    await waitFor(async () => (await page.locator('#payer-name').inputValue()) === '', 'form kwitansi kosong');
+    await waitValue(page.locator('#kwitansi-number'), 'KW-UJI-0043', 'nomor kwitansi naik dari draf yang diedit');
+    assert.equal(await page.locator('#amount').inputValue(), '0');
+    assert.equal(await page.locator('.sample-banner').count(), 0);
+    await waitText(page.locator('.kw__amount-value'), 'Rp 0', 'jumlah kembali nol');
+    await waitText(page.locator('.kw__words'), 'Nol rupiah', 'terbilang nol aman');
+    const toast = page.locator('.toast');
+    await waitFor(async () => (await toast.count()) === 1, 'toast kwitansi muncul');
+    assert.match(await textOf(toast), /Kwitansi baru dibuat\. Nomor kwitansi sudah dinaikkan\./);
+    await toast.getByRole('button', { name: 'Urungkan' }).click();
+    await waitValue(page.locator('#kwitansi-number'), 'KW-UJI-0042', 'nomor kwitansi lama dipulihkan');
+    assert.equal(await page.locator('#payer-name').inputValue(), 'PT Uji Sejahtera');
+    await waitFor(async () => /Kembali ke kwitansi sebelumnya\./.test(await textOf(toast)), 'toast undo kwitansi');
+    await waitFor(async () => (await toast.count()) === 0, 'toast kwitansi menghilang', 9000);
+  });
+
+  await step('kwitansi: Muat contoh memulihkan data contoh & bisa di-undo', async () => {
+    await page.locator('.preview-toolbar').getByRole('button', { name: 'Muat contoh' }).click();
+    await waitValue(page.locator('#payer-name'), 'PT Nusantara Kopi', 'nama contoh kwitansi');
+    await waitText(page.locator('.kw__amount-value'), 'Rp 2.500.000', 'jumlah contoh kwitansi');
+    assert.ok(await page.locator('.sample-banner').isVisible());
+    await page.locator('.toast').getByRole('button', { name: 'Urungkan' }).click();
+    await waitValue(page.locator('#payer-name'), 'PT Uji Sejahtera', 'data sebelumnya dipulihkan via undo');
+    await waitFor(async () => (await page.locator('.toast').count()) === 0, 'toast kwitansi hilang', 9000);
+  });
+
+  await step('kwitansi: reload mempertahankan draf dari localStorage', async () => {
+    await page.locator('#payer-name').fill('PT Persisten');
+    await waitKwitansiDraft((value) => value.payerName === 'PT Persisten', 'draf kwitansi persisten tersimpan');
+    await waitSaved();
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForSelector('#kwitansi-form');
+    await waitValue(page.locator('#payer-name'), 'PT Persisten', 'nama pembayar bertahan setelah reload');
+    assert.equal(await page.locator('.sample-banner').count(), 0);
+    await waitText(page.locator('.kw__amount-value'), 'Rp 1.250.000', 'jumlah kwitansi bertahan setelah reload');
+  });
+
+  await step('kwitansi cetak: media print hanya menampilkan dokumen kwitansi', async () => {
+    await page.emulateMedia({ media: 'print' });
+    const displays = await page.evaluate(() => {
+      const read = (selector) => {
+        const el = document.querySelector(selector);
+        return el ? getComputedStyle(el).display : null;
+      };
+      return {
+        header: read('.site-header'),
+        ticker: read('.ticker'),
+        footer: read('.site-footer'),
+        form: read('.form-col'),
+        intro: read('.tool-intro'),
+        mobileActions: read('.mobile-actions'),
+        preview: read('.preview-col'),
+        doc: read('#kwitansi-preview'),
+        amountBox: read('.kw__amount-box'),
+      };
+    });
+    assert.equal(displays.header, 'none');
+    assert.equal(displays.ticker, 'none');
+    assert.equal(displays.footer, 'none');
+    assert.equal(displays.form, 'none');
+    assert.equal(displays.intro, 'none');
+    assert.equal(displays.mobileActions, 'none');
+    assert.equal(displays.preview, 'block');
+    assert.equal(displays.doc, 'block');
+    assert.notEqual(displays.amountBox, 'none');
+    await screenshot('14-kwitansi-print-preview.png', { fullPage: true });
+    await page.emulateMedia({ media: 'screen' });
+  });
+
+  await step('kwitansi mobile: tanpa overflow, bottom bar tampil, tautan pratinjau bekerja', async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await assertNoHorizontalOverflow('kwitansi mobile');
+    const mobileActions = page.locator('.mobile-actions');
+    assert.equal(await mobileActions.evaluate((el) => getComputedStyle(el).display), 'flex');
+    assert.ok(await mobileActions.getByRole('link', { name: 'Lihat pratinjau' }).isVisible());
+    await screenshot('15-kwitansi-mobile.png', { fullPage: true });
+    await mobileActions.getByRole('link', { name: 'Lihat pratinjau' }).click();
+    await waitFor(
+      async () => (await page.evaluate(() => window.location.hash)) === '#kwitansi-preview',
+      'hash pratinjau kwitansi',
+    );
+    await page.setViewportSize({ width: 1440, height: 1000 });
+  });
+
   /* ------------------------------ /privasi ------------------------------ */
   await step('privasi: 8 bagian, kunci storage faktual, tanpa link hotlink', async () => {
     await page.setViewportSize({ width: 1440, height: 1000 });
@@ -644,6 +833,7 @@ try {
     assert.match(bodyText, /fakturin\.invoice\.draft\.v2/);
     assert.match(bodyText, /fakturin\.invoice\.v1/);
     assert.match(bodyText, /mintools\.penawaran\.draft\.v1/);
+    assert.match(bodyText, /mintools\.kwitansi\.draft\.v1/);
     assert.match(bodyText, /tanpa hotlink/);
     assert.match(bodyText, /tidak memasang cookie pelacak/);
     assert.equal(await page.locator('.legal a[href^="http"]').count(), 0);
