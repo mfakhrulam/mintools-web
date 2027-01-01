@@ -20,6 +20,7 @@ import {
 import {
   MAX_COMPANY,
   MAX_DEGREE,
+  MAX_EDUCATION_GRADE,
   MAX_EDUCATION_DESCRIPTION,
   MAX_EDUCATIONS,
   MAX_EMAIL,
@@ -275,6 +276,7 @@ describe('editorReducer CV — pendidikan', () => {
     let next = editorReducer(state, setEducationFieldAction(id, 'degree', 'S1 Teknik Informatika'));
     next = editorReducer(next, setEducationFieldAction(id, 'school', 'Universitas Uji'));
     next = editorReducer(next, setEducationFieldAction(id, 'location', 'Bandung'));
+    next = editorReducer(next, setEducationFieldAction(id, 'grade', '  IPK 3,74/4,00  '));
     next = editorReducer(
       next,
       setEducationFieldAction(id, 'description', 'Fokus rekayasa perangkat lunak.'),
@@ -283,6 +285,7 @@ describe('editorReducer CV — pendidikan', () => {
       degree: 'S1 Teknik Informatika',
       school: 'Universitas Uji',
       location: 'Bandung',
+      grade: 'IPK 3,74/4,00',
       description: 'Fokus rekayasa perangkat lunak.',
     });
 
@@ -298,6 +301,10 @@ describe('editorReducer CV — pendidikan', () => {
       editorReducer(state, setEducationFieldAction(id, 'location', 'l'.repeat(300))).draft
         .educations[0].location,
     ).toHaveLength(MAX_LOCATION);
+    expect(
+      editorReducer(state, setEducationFieldAction(id, 'grade', 'g'.repeat(300))).draft.educations[0]
+        .grade,
+    ).toHaveLength(MAX_EDUCATION_GRADE);
     expect(
       editorReducer(state, setEducationFieldAction(id, 'description', 'x'.repeat(1000))).draft
         .educations[0].description,
@@ -337,11 +344,24 @@ describe('editorReducer CV — pendidikan', () => {
     ).toBe('');
   });
 
+  it('grade pendidikan: edit nyata mematikan sampleMode; nilai sama setelah trim bukan edit', () => {
+    const sample = sampleEditor();
+    const id = sample.draft.educations[0].id;
+    const edited = editorReducer(sample, setEducationFieldAction(id, 'grade', '  IPK 3,80/4,00  '));
+    expect(edited.draft.sampleMode).toBe(false);
+    expect(edited.draft.educations[0].grade).toBe('IPK 3,80/4,00');
+
+    const noop = editorReducer(edited, setEducationFieldAction(id, 'grade', 'IPK 3,80/4,00'));
+    expect(noop.draft).toBe(edited.draft);
+    expect(noop.undo).toBeNull();
+  });
+
   it('add-education & remove-education menghormati batas dan mengganti entri terakhir', () => {
     const state = emptyEditor();
     const added = editorReducer(state, addEducationAction());
     expect(added.draft.educations).toHaveLength(2);
     expect(added.draft.educations[1].id).toMatch(/^edu-/);
+    expect(added.draft.educations[1].grade).toBe('');
 
     const full: CvState = {
       ...state.draft,

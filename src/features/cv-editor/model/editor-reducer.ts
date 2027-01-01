@@ -1,6 +1,7 @@
 import {
   MAX_COMPANY,
   MAX_DEGREE,
+  MAX_EDUCATION_GRADE,
   MAX_EDUCATION_DESCRIPTION,
   MAX_EDUCATIONS,
   MAX_EMAIL,
@@ -44,6 +45,7 @@ export type EducationField =
   | 'degree'
   | 'school'
   | 'location'
+  | 'grade'
   | 'startMonth'
   | 'endMonth'
   | 'current'
@@ -270,6 +272,11 @@ function setEducationField(
     case 'location': {
       const location = limited(value, MAX_LOCATION);
       nextItem = item.location === location ? item : { ...item, location };
+      break;
+    }
+    case 'grade': {
+      const grade = limited(value, MAX_EDUCATION_GRADE).trim();
+      nextItem = item.grade === grade ? item : { ...item, grade };
       break;
     }
     case 'startMonth': {

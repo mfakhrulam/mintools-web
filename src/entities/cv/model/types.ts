@@ -35,6 +35,8 @@ export interface CvEducation {
   startMonth: string;
   endMonth: string;
   current: boolean;
+  /** IPK/Nilai opsional, mis. "IPK 3,74/4,00" atau "Nilai A"; string kosong = tidak ditampilkan. */
+  grade: string;
   /** Keterangan opsional: fokus studi, skripsi, organisasi, atau prestasi. */
   description: string;
 }

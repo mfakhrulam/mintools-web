@@ -916,6 +916,8 @@ try {
   await step('cv: pendidikan, keahlian, bahasa & sertifikasi memperbarui pratinjau', async () => {
     const edu = page.locator('#cv-educations .cv-entry').first();
     await edu.locator('input[type="text"]').nth(0).fill('S2 Teknik Informatika');
+    await edu.locator('input[id^="edu-grade-"]').fill('IPK 3,74/4,00');
+    await waitText(page.locator('.cv__entry-grade').first(), 'IPK 3,74/4,00', 'IPK pendidikan di pratinjau CV');
     await waitText(
       page.locator('.cv__entry-title').nth(2),
       'S2 Teknik Informatika',
@@ -931,6 +933,7 @@ try {
     const draft = await waitCvDraft(
       (value) =>
         value.educations?.[0]?.degree === 'S2 Teknik Informatika' &&
+        value.educations?.[0]?.grade === 'IPK 3,74/4,00' &&
         Array.isArray(value.skills) &&
         value.skills.length === 3 &&
         value.languages?.length === 2 &&
@@ -999,6 +1002,7 @@ try {
     assert.equal(await page.locator('.sample-banner').count(), 0);
     await waitText(page.locator('.cv__name'), 'Raka Persisten', 'pratinjau CV bertahan setelah reload');
     assert.equal(await page.locator('#cv-experiences .cv-entry').count(), 2);
+    await waitText(page.locator('.cv__entry-grade').first(), 'IPK 3,74/4,00', 'IPK pendidikan bertahan setelah reload');
   });
 
   await step('cv cetak: media print hanya menampilkan dokumen CV', async () => {

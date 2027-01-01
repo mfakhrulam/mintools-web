@@ -16,5 +16,6 @@ export const MAX_COMPANY = 120;
 export const MAX_HIGHLIGHTS = 2000;
 export const MAX_DEGREE = 140;
 export const MAX_SCHOOL = 140;
+export const MAX_EDUCATION_GRADE = 60;
 export const MAX_EDUCATION_DESCRIPTION = 600;
 export const MAX_LINE_ITEM = 120;

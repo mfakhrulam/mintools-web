@@ -42,10 +42,11 @@ export function CvDocument({ cv }: CvDocumentProps) {
       const degree = item.degree.trim();
       const school = item.school.trim();
       const location = item.location.trim();
+      const grade = item.grade.trim();
       const period = formatMonthRange(item.startMonth, item.endMonth, item.current);
       const description = item.description.trim();
-      const hasContent = Boolean(degree || school || location || period || description);
-      return { item, degree, school, location, period, description, hasContent };
+      const hasContent = Boolean(degree || school || location || grade || period || description);
+      return { item, degree, school, location, grade, period, description, hasContent };
     })
     .filter((entry) => entry.hasContent);
 
@@ -138,7 +139,7 @@ export function CvDocument({ cv }: CvDocumentProps) {
             Pendidikan
           </h2>
           <div className="cv__entries">
-            {educations.map(({ item, degree, school, location, period, description }) => {
+            {educations.map(({ item, degree, school, location, grade, period, description }) => {
               const subline = [school, location].filter(Boolean).join(' · ');
               return (
                 <div className="cv__entry" key={item.id}>
@@ -146,6 +147,7 @@ export function CvDocument({ cv }: CvDocumentProps) {
                     <div className="cv__entry-main">
                       {degree ? <h3 className="cv__entry-title">{degree}</h3> : null}
                       {subline ? <p className="cv__entry-sub">{subline}</p> : null}
+                      {grade ? <p className="cv__entry-grade">{grade}</p> : null}
                     </div>
                     {period ? <p className="cv__entry-period">{period}</p> : null}
                   </div>

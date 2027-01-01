@@ -25,6 +25,12 @@ describe('buildCvPrintTitle (nama file PDF dari dialog cetak)', () => {
     state.personal.fullName = 'B'.repeat(100);
     expect(buildCvPrintTitle(state)).toBe(`CV — ${'B'.repeat(60)} — mintools`);
   });
+
+  it('grade pendidikan tidak mengubah judul dokumen/PDF', () => {
+    const state = createSampleState();
+    state.educations[0].grade = 'IPK 3,74/4,00';
+    expect(buildCvPrintTitle(state)).toBe('CV — Raka Pratama — mintools');
+  });
 });
 
 function makeFakeWindow(title: string) {

@@ -74,6 +74,7 @@
   }
   .cv__entry-title { color: var(--color-ink) !important; font-size: 10.5pt !important; }
   .cv__entry-sub { color: var(--color-ink-soft) !important; font-size: 9.5pt !important; }
+  .cv__entry-grade { color: var(--color-ink-soft) !important; font-size: 9pt !important; }
   .cv__entry-period { color: var(--color-ink-muted) !important; font-size: 8.5pt !important; }
   .cv__summary, .cv__entry-desc, .cv__bullets, .cv__skills, .cv__inline-list { font-size: 9.5pt !important; }
 

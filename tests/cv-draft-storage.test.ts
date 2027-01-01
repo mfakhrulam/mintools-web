@@ -92,6 +92,8 @@ describe('draft localStorage CV', () => {
         version: 1,
         personal: { fullName: 'Raka Lama', headline: 'Web Developer' },
         experiences: [{ role: 'Web Developer', startMonth: '2020-01', endMonth: '2022-05', current: false }],
+        // Draf lama: pendidikan tanpa field grade harus tetap termuat (backward-compatible).
+        educations: [{ id: 'edu-old', degree: 'S1 Teknik Informatika', school: 'Universitas Lama' }],
         skills: ['HTML', 'CSS'],
         languages: ['Indonesia — Native'],
         sampleMode: false,
@@ -108,7 +110,13 @@ describe('draft localStorage CV', () => {
     expect(initial.state.experiences[0].company).toBe('');
     expect(initial.state.experiences[0].startMonth).toBe('2020-01');
     expect(initial.state.experiences[0].endMonth).toBe('2022-05');
-    expect(initial.state.educations).toEqual([]);
+    expect(initial.state.educations).toHaveLength(1);
+    expect(initial.state.educations[0]).toMatchObject({
+      id: 'edu-old',
+      degree: 'S1 Teknik Informatika',
+      school: 'Universitas Lama',
+      grade: '',
+    });
     expect(initial.state.skills).toEqual(['HTML', 'CSS']);
     expect(initial.state.languages).toEqual(['Indonesia — Native']);
     expect(initial.state.certifications).toEqual([]);

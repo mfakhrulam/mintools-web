@@ -2,6 +2,7 @@ import { isValidYearMonth } from './date';
 import {
   MAX_COMPANY,
   MAX_DEGREE,
+  MAX_EDUCATION_GRADE,
   MAX_EDUCATION_DESCRIPTION,
   MAX_EDUCATIONS,
   MAX_EMAIL,
@@ -61,6 +62,7 @@ export function newEducation(overrides: Partial<CvEducation> = {}): CvEducation 
     startMonth: '',
     endMonth: '',
     current: false,
+    grade: '',
     description: '',
   };
   if (typeof overrides.id === 'string' && overrides.id) item.id = overrides.id;
@@ -70,6 +72,7 @@ export function newEducation(overrides: Partial<CvEducation> = {}): CvEducation 
   if (typeof overrides.startMonth === 'string') item.startMonth = overrides.startMonth;
   if (typeof overrides.endMonth === 'string') item.endMonth = overrides.endMonth;
   if (typeof overrides.current === 'boolean') item.current = overrides.current;
+  if (typeof overrides.grade === 'string') item.grade = overrides.grade.trim();
   if (typeof overrides.description === 'string') item.description = overrides.description;
   return item;
 }
@@ -157,6 +160,7 @@ function normalizeEducation(source: Record<string, unknown>, id: string): CvEduc
     startMonth: month(source.startMonth),
     endMonth: current ? '' : month(source.endMonth),
     current,
+    grade: text(source.grade, MAX_EDUCATION_GRADE).trim(),
     description: text(source.description, MAX_EDUCATION_DESCRIPTION),
   };
 }
@@ -277,6 +281,7 @@ export function createSampleState(): CvState {
         startMonth: '2017-09',
         endMonth: '2021-06',
         current: false,
+        grade: 'IPK 3,74/4,00',
         description:
           'Fokus rekayasa perangkat lunak. Skripsi: optimasi performa aplikasi web berbasis komponen.',
       },

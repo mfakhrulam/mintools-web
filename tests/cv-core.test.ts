@@ -115,6 +115,7 @@ describe('cv core — state contoh, kosong, normalisasi', () => {
     expect(state.educations[0].startMonth).toBe('2017-09');
     expect(state.educations[0].endMonth).toBe('2021-06');
     expect(state.educations[0].current).toBe(false);
+    expect(state.educations[0].grade).toBe('IPK 3,74/4,00');
     expect(state.educations[0].description).toBeTruthy();
 
     expect(state.skills).toContain('React');
@@ -155,6 +156,7 @@ describe('cv core — state contoh, kosong, normalisasi', () => {
       startMonth: '',
       endMonth: '',
       current: false,
+      grade: '',
       description: '',
     });
     expect(state.educations[0].id).toMatch(/^edu-/);
@@ -251,6 +253,7 @@ describe('cv core — state contoh, kosong, normalisasi', () => {
       startMonth: '2019-09',
       endMonth: '',
       current: false,
+      grade: '',
       description: 'Praktik kerja lapangan',
     });
 
@@ -281,10 +284,11 @@ describe('cv core — state contoh, kosong, normalisasi', () => {
       ],
       educations: [
         {
-          id: 'edu-1',
-          degree: 'd'.repeat(300),
-          school: 's'.repeat(300),
-          description: 'x'.repeat(1000),
+        id: 'edu-1',
+        degree: 'd'.repeat(300),
+        school: 's'.repeat(300),
+        grade: 'g'.repeat(200),
+        description: 'x'.repeat(1000),
         },
       ],
       skills: ['k'.repeat(300)],
@@ -302,8 +306,31 @@ describe('cv core — state contoh, kosong, normalisasi', () => {
     expect(state.experiences[0].highlights).toHaveLength(Core.MAX_HIGHLIGHTS);
     expect(state.educations[0].degree).toHaveLength(Core.MAX_DEGREE);
     expect(state.educations[0].school).toHaveLength(Core.MAX_SCHOOL);
+    expect(state.educations[0].grade).toHaveLength(Core.MAX_EDUCATION_GRADE);
     expect(state.educations[0].description).toHaveLength(Core.MAX_EDUCATION_DESCRIPTION);
     expect(state.skills[0]).toHaveLength(Core.MAX_LINE_ITEM);
+  });
+
+  it('grade pendidikan dibaca/ditrim & dipotong; draft lama tanpa grade aman', () => {
+    const state = Core.normalizeState({
+      educations: [
+        { id: 'edu-1', degree: 'S1', grade: '  IPK 3,74/4,00  ' },
+        { id: 'edu-2', degree: 'S2', grade: 'Nilai A' },
+        { id: 'edu-3', degree: 'D3', grade: 'x'.repeat(200) },
+        { id: 'edu-4', degree: 'SMK' },
+      ],
+    });
+    expect(state.educations.map((item) => item.grade)).toEqual([
+      'IPK 3,74/4,00',
+      'Nilai A',
+      'x'.repeat(Core.MAX_EDUCATION_GRADE),
+      '',
+    ]);
+    expect(Core.createEmptyState().educations[0].grade).toBe('');
+    expect(
+      Core.normalizeState({ educations: [{ id: 'edu-y', degree: 'S1', grade: 123 }] }).educations[0]
+        .grade,
+    ).toBe('');
   });
 
   it('normalizeState membatasi jumlah item dan menjaga id unik yang valid', () => {

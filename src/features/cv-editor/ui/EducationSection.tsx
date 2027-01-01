@@ -1,5 +1,6 @@
 import {
   MAX_DEGREE,
+  MAX_EDUCATION_GRADE,
   MAX_EDUCATION_DESCRIPTION,
   MAX_EDUCATIONS,
   MAX_LOCATION,
@@ -76,6 +77,18 @@ export function EducationSection({ cv, actions }: EducationSectionProps) {
                   value={item.location}
                   onChange={(event) =>
                     actions.setEducationField(item.id, 'location', event.target.value)
+                  }
+                />
+                <LabeledInput
+                  id={`edu-grade-${item.id}`}
+                  label="IPK / Nilai"
+                  optional
+                  type="text"
+                  maxLength={MAX_EDUCATION_GRADE}
+                  placeholder="IPK 3,74/4,00 atau Nilai A"
+                  value={item.grade}
+                  onChange={(event) =>
+                    actions.setEducationField(item.id, 'grade', event.target.value)
                   }
                 />
                 <LabeledInput
