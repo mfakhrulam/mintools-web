@@ -54,10 +54,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
       <SiteFooter
-        description="Toolbox rapi buat freelancer Indonesia. Alat pertama: Fakturin Invoice—gratis, tanpa daftar, data tetap di browser."
+        description="Alat bantu rapi di browser untuk siapa saja. Alat pertama: Fakturin Invoice—gratis, tanpa daftar, data tetap di browser."
         columns={FOOTER_COLUMNS}
         legalLeft={`© ${year} mintools. Proyek indie yang sedang bertumbuh.`}
-        legalRight="Dibuat untuk freelancer Indonesia."
+        legalRight="Dibuat untuk siapa saja yang perlu beres."
       />
     </>
   );

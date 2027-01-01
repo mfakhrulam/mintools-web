@@ -1,16 +1,19 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Badge, ButtonLink, Eyebrow, Icon, TapeLabel } from '@/shared/ui/atoms';
-import { CATALOG_TOOLS } from '../model/tools';
+import { CATALOG_TOOLS, groupToolsByCategory } from '../model/tools';
+
+const TOOL_GROUPS = groupToolsByCategory(CATALOG_TOOLS);
 
 const FAQ_ITEMS: readonly { question: string; answer: ReactNode }[] = [
   {
     question: 'mintools itu apa?',
     answer: (
       <p>
-        mintools adalah payung alat bantu untuk freelancer Indonesia. Alat pertama yang sudah live
-        adalah <strong>Fakturin Invoice</strong>; kandidat berikutnya seperti Surat Penawaran dan
-        Kwitansi masih dalam rancangan.
+        mintools adalah kumpulan alat bantu rapi yang jalan di browser untuk siapa saja—pekerja
+        lepas, usaha kecil, pelajar, tim, sampai kebutuhan harian. Alat pertama yang sudah live adalah{' '}
+        <strong>Fakturin Invoice</strong>; kandidat berikutnya seperti Surat Penawaran dan Kwitansi
+        masih dalam rancangan.
       </p>
     ),
   },
@@ -76,12 +79,12 @@ const FAQ_ITEMS: readonly { question: string; answer: ReactNode }[] = [
 ];
 
 const AUDIENCE = [
-  'Desainer grafis',
-  'Web developer',
-  'Penulis',
-  'Konsultan',
-  'Fotografer',
-  'Agensi kecil',
+  'Pekerja lepas',
+  'Usaha kecil',
+  'Tim & komunitas',
+  'Pelajar & mahasiswa',
+  'Pengurus acara',
+  'Kebutuhan harian',
 ] as const;
 
 const PRINCIPLES = [
@@ -127,16 +130,17 @@ export function LandingPage() {
         <div className="container hero__inner">
           <div className="hero__copy">
             <Eyebrow highlight className="hero__eyebrow">
-              Toolbox rapi buat freelancer Indonesia
+              Toolbox rapi buat siapa saja
             </Eyebrow>
             <h1>
               <span className="hero__big">Alat rapi.</span>
               <span className="hero__script">kerja tanpa ribet.</span>
             </h1>
             <p className="hero__lead">
-              mintools mengumpulkan alat bantu kecil untuk freelancer Indonesia. Mulai dari Fakturin
-              Invoice: bikin invoice profesional dalam hitungan menit, langsung dari browser—gratis,
-              tanpa daftar, dan datamu tetap di perangkatmu.
+              mintools mengumpulkan alat bantu kecil yang jalan di browser untuk siapa saja—pekerja
+              lepas, usaha kecil, pelajar, tim, sampai kebutuhan harian. Mulai dari Fakturin Invoice:
+              bikin invoice profesional dalam hitungan menit, langsung dari browser—gratis, tanpa
+              daftar, dan datamu tetap di perangkatmu.
             </p>
             <div className="hero__actions">
               <ButtonLink href="/invoice" variant="ink" size="large">
@@ -249,7 +253,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="audience" aria-label="Cocok untuk berbagai profesi">
+      <section className="audience" aria-label="Cocok untuk berbagai kebutuhan">
         <div className="container audience__inner">
           <span className="audience__label">Cocok untuk</span>
           <ul className="audience__list" role="list">
@@ -271,52 +275,67 @@ export function LandingPage() {
             </h2>
             <p className="chapter__script">mulai dari invoice.</p>
             <p className="chapter__lead">
-              Fakturin Invoice sudah live dan gratis. Dua kandidat berikutnya sedang diracik dengan
-              prinsip yang sama: rapi, lokal-first, tanpa ribet.
+              Fakturin Invoice sudah live dan gratis untuk siapa saja. Dua kandidat berikutnya
+              sedang diracik dengan prinsip yang sama: rapi, lokal-first, tanpa ribet.
             </p>
           </header>
 
-          <div className="tool-grid">
-            {CATALOG_TOOLS.map((tool) => {
-              const live = tool.status === 'live';
-              return (
-                <article
-                  className={`tool-card ${live ? 'tool-card--live' : 'tool-card--soon'}`}
-                  key={tool.id}
-                >
-                  <div className={`tool-card__art tool-card__art--${tool.artTone}`}>
-                    <span className="tool-card__num">#{tool.index}</span>
-                    <Badge tone={live ? 'green' : 'yellow'}>{live ? 'Live' : 'Segera'}</Badge>
-                    <span className="tool-card__glyph" aria-hidden="true">
-                      {tool.glyph}
-                    </span>
-                  </div>
-                  <div className="tool-card__body">
-                    <p className="tool-card__kicker">{tool.kicker}</p>
-                    <h3 className="tool-card__title">{tool.name}</h3>
-                    <p className="tool-card__desc">{tool.description}</p>
-                    <ul className="tool-card__list" role="list">
-                      {tool.bullets.map((bullet) => (
-                        <li key={bullet}>{bullet}</li>
-                      ))}
-                    </ul>
-                    <div className="tool-card__foot">
-                      {live && tool.href ? (
-                        <ButtonLink href={tool.href} variant="ink" size="small">
-                          {tool.ctaLabel ?? `Buka ${tool.name}`}
-                          <Icon name="arrow-right" size={16} />
-                        </ButtonLink>
-                      ) : (
-                        <span className="tool-card__status tool-card__status--soon">
-                          Segera hadir
+          {TOOL_GROUPS.map((group) => (
+            <section
+              className="tool-category"
+              key={group.category.id}
+              aria-labelledby={`kategori-${group.category.id}`}
+            >
+              <header className="tool-category__header">
+                <h3 className="tool-category__title" id={`kategori-${group.category.id}`}>
+                  {group.category.label}
+                </h3>
+                <p className="tool-category__blurb">{group.category.blurb}</p>
+              </header>
+
+              <div className="tool-grid">
+                {group.tools.map((tool) => {
+                  const live = tool.status === 'live';
+                  return (
+                    <article
+                      className={`tool-card ${live ? 'tool-card--live' : 'tool-card--soon'}`}
+                      key={tool.id}
+                    >
+                      <div className={`tool-card__art tool-card__art--${tool.artTone}`}>
+                        <span className="tool-card__num">#{tool.index}</span>
+                        <Badge tone={live ? 'green' : 'yellow'}>{live ? 'Live' : 'Segera'}</Badge>
+                        <span className="tool-card__glyph" aria-hidden="true">
+                          {tool.glyph}
                         </span>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                      </div>
+                      <div className="tool-card__body">
+                        <p className="tool-card__kicker">{tool.kicker}</p>
+                        <h4 className="tool-card__title">{tool.name}</h4>
+                        <p className="tool-card__desc">{tool.description}</p>
+                        <ul className="tool-card__list" role="list">
+                          {tool.bullets.map((bullet) => (
+                            <li key={bullet}>{bullet}</li>
+                          ))}
+                        </ul>
+                        <div className="tool-card__foot">
+                          {live && tool.href ? (
+                            <ButtonLink href={tool.href} variant="ink" size="small">
+                              {tool.ctaLabel ?? `Buka ${tool.name}`}
+                              <Icon name="arrow-right" size={16} />
+                            </ButtonLink>
+                          ) : (
+                            <span className="tool-card__status tool-card__status--soon">
+                              Segera hadir
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
 
           <p className="note-strip">
             <Badge tone="ink">Catatan</Badge>
@@ -409,8 +428,8 @@ export function LandingPage() {
             </h2>
             <p className="chapter__script">yang penting beres.</p>
             <p className="chapter__lead">
-              Prinsip yang sama untuk semua alat mintools: fokus ke yang kamu butuhkan buat nagih
-              bayaran, dengan dokumen yang kelihatan profesional dan angkanya nggak salah.
+              Prinsip yang sama untuk semua alat mintools: fokus ke yang kamu butuhkan biar kerjaan
+              beres, dengan hasil yang kelihatan profesional dan angkanya nggak salah.
             </p>
           </header>
 

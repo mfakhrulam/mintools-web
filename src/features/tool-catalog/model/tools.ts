@@ -1,5 +1,28 @@
 export type ToolStatus = 'live' | 'soon';
 
+export interface ToolCategory {
+  readonly id: string;
+  readonly label: string;
+  readonly blurb: string;
+}
+
+/**
+ * Registry kategori terurut. Urutan di array ini = urutan grup di landing.
+ * Kategori yang belum punya tool tetap boleh terdaftar; grup kosong dilewati
+ * saat render, jadi kategori bisa disiapkan sebelum tool-nya selesai.
+ */
+export const TOOL_CATEGORIES = [
+  {
+    id: 'dokumen-administrasi',
+    label: 'Dokumen & administrasi',
+    blurb:
+      'Bikin, rapikan, dan cetak dokumen kerja sehari-hari—dari invoice sampai surat penawaran dan kwitansi.',
+  },
+] as const satisfies readonly ToolCategory[];
+
+/** Id kategori diturunkan dari registry, jadi menambah kategori otomatis memperluas union ini. */
+export type ToolCategoryId = (typeof TOOL_CATEGORIES)[number]['id'];
+
 export interface CatalogTool {
   id: string;
   index: string;
@@ -8,6 +31,7 @@ export interface CatalogTool {
   description: string;
   bullets: readonly string[];
   status: ToolStatus;
+  category: ToolCategoryId;
   artTone: 'yellow' | 'blue' | 'magenta' | 'orange';
   glyph: string;
   href?: string;
@@ -25,6 +49,7 @@ export const CATALOG_TOOLS: readonly CatalogTool[] = [
       'Bikin invoice profesional dalam hitungan menit. Isi form, cek pratinjau A4, lalu unduh PDF.',
     bullets: ['Pratinjau A4 live', 'Diskon, pajak & total otomatis', 'Draf tersimpan di browser'],
     status: 'live',
+    category: 'dokumen-administrasi',
     artTone: 'yellow',
     glyph: 'Rp',
     href: '/invoice',
@@ -39,6 +64,7 @@ export const CATALOG_TOOLS: readonly CatalogTool[] = [
       'Rapikan penawaran jasa: ruang lingkup, rincian harga, dan syarat—siap dikirim ke calon klien.',
     bullets: ['Rincian item & termin', 'Nomor penawaran rapi', 'Cetak / simpan PDF'],
     status: 'soon',
+    category: 'dokumen-administrasi',
     artTone: 'blue',
     glyph: 'SP',
   },
@@ -51,7 +77,38 @@ export const CATALOG_TOOLS: readonly CatalogTool[] = [
       'Terbitkan kwitansi rapi untuk pembayaran yang sudah masuk, lengkap dengan nomor dan keterangan.',
     bullets: ['Nomor berurutan', 'Total & keterangan bayar', 'Cetak / simpan PDF'],
     status: 'soon',
+    category: 'dokumen-administrasi',
     artTone: 'magenta',
     glyph: 'Kw',
   },
 ];
+
+export interface ToolCategoryGroup<TTool extends { readonly category: string } = CatalogTool> {
+  category: ToolCategory;
+  tools: TTool[];
+}
+
+/**
+ * Kelompokkan tool per kategori mengikuti urutan registry.
+ * - Kategori tanpa tool dilewati (tidak dirender).
+ * - Tool dengan id kategori yang tidak terdaftar juga tidak ikut kelompok mana pun.
+ * - Urutan tool di dalam tiap grup dipertahankan sesuai urutan masuk.
+ */
+export function groupToolsByCategory<TTool extends { readonly category: string }>(
+  tools: readonly TTool[],
+  categories: readonly ToolCategory[] = TOOL_CATEGORIES,
+): ToolCategoryGroup<TTool>[] {
+  const buckets = new Map<string, TTool[]>();
+  for (const tool of tools) {
+    const bucket = buckets.get(tool.category);
+    if (bucket) bucket.push(tool);
+    else buckets.set(tool.category, [tool]);
+  }
+
+  const groups: ToolCategoryGroup<TTool>[] = [];
+  for (const category of categories) {
+    const grouped = buckets.get(category.id);
+    if (grouped && grouped.length > 0) groups.push({ category, tools: grouped });
+  }
+  return groups;
+}

@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { LandingPage } from '@/features/tool-catalog';
 
 export const metadata: Metadata = {
-  title: { absolute: 'mintools — Toolbox rapi untuk freelancer Indonesia' },
+  title: { absolute: 'mintools — Alat bantu rapi di browser' },
   description:
-    'mintools mengumpulkan alat bantu rapi untuk freelancer Indonesia. Fakturin Invoice sudah live: bikin invoice gratis, unduh PDF, tanpa daftar.',
+    'mintools mengumpulkan alat bantu rapi yang jalan di browser untuk siapa saja. Fakturin Invoice sudah live: bikin invoice gratis, unduh PDF, tanpa daftar.',
 };
 
 /** Route tipis: hanya memanggil feature screen. */

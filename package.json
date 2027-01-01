@@ -2,7 +2,7 @@
   "name": "mintools-web",
   "version": "0.1.0",
   "private": true,
-  "description": "Frontend mintools — toolbox rapi untuk freelancer Indonesia. Tool pertama: Fakturin Invoice.",
+  "description": "Frontend mintools — alat bantu rapi di browser untuk siapa saja. Tool pertama: Fakturin Invoice.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -1,6 +1,6 @@
 # mintools-web
 
-Frontend **mintools** — toolbox rapi untuk freelancer Indonesia. Alat pertama yang sudah live: **Fakturin Invoice**, generator invoice A4 yang berjalan penuh di browser (tamu, tanpa akun, localStorage).
+Frontend **mintools** — alat bantu rapi yang jalan di browser untuk siapa saja: pekerja lepas, usaha kecil, pelajar, tim, sampai kebutuhan harian. Alat pertama yang sudah live: **Fakturin Invoice**, generator invoice A4 yang berjalan penuh di browser (tamu, tanpa akun, localStorage).
 
 Stack: **Next.js 16.5.3 (App Router) + React 19.3.1 + TypeScript 5.9 strict + TanStack Query 5.109 + Tailwind CSS v4.3.5 + shadcn/ui 4.24.1 (base-nova, Base UI)**. Desain museum-zine diambil dari prototipe `fakturin`: token 3 tier tetap sumber nilai, dipetakan ke utilitas Tailwind lewat `@theme inline`, sedangkan komponen generik memakai komponen shadcn/ui yang di-theme ulang.
 
@@ -49,7 +49,7 @@ Variabel lingkungan untuk `smoke`: `SMOKE_BASE_URL` (default `http://127.0.0.1:4
 
 ## Halaman & fitur
 
-- **`/` — hub mintools.** Hero museum-zine, strip audiens, bab **Koleksi alat** (Fakturin Invoice status *Live* + CTA `/invoice`; kandidat **Surat Penawaran** dan **Kwitansi** berstatus *Segera hadir*), bab **Cara kerja**, bab **Prinsip**, **FAQ**, CTA band. Navigasi memakai anchor `/#alat`, `/#cara-kerja`, `/#prinsip`, `/#faq`.
+- **`/` — hub mintools.** Hero museum-zine, strip audiens untuk siapa saja, bab **Koleksi alat** yang dirender per kategori dari registry `TOOL_CATEGORIES` di `src/features/tool-catalog/model/tools.ts` (saat ini satu kategori **Dokumen & administrasi** berisi Fakturin Invoice status *Live* + CTA `/invoice`, serta kandidat **Surat Penawaran** dan **Kwitansi** berstatus *Segera hadir*), bab **Cara kerja**, bab **Prinsip**, **FAQ**, CTA band. Navigasi memakai anchor `/#alat`, `/#cara-kerja`, `/#prinsip`, `/#faq`.
 - **`/invoice` — Fakturin Invoice.**
   - Form 6 kartu: info invoice; data usaha; data klien; item dinamis (tambah/hapus, **maks. 60 item**, item terakhir yang dihapus diganti item kosong baru, fokus otomatis pindah ke deskripsi item baru/tetangga); diskon & pajak (chip cepat Tanpa pajak / PPN 11%, label pajak); pembayaran & catatan.
   - Perhitungan Rp format Indonesia: subtotal per baris, **diskon (Rp) dikurangkan sebelum pajak** dan tidak bisa melebihi subtotal, pajak 0–100%, total; qty desimal koma (`1,5`) didukung; angka negatif/rusak dianggap nol.
@@ -62,6 +62,11 @@ Variabel lingkungan untuk `smoke`: `SMOKE_BASE_URL` (default `http://127.0.0.1:4
 - **`/privasi` — Kebijakan Privasi.** 8 bagian, disesuaikan dengan fakta teknis sekarang: lokal-first, kunci `fakturin.invoice.draft.v2` + migrasi `fakturin.invoice.v1`, belum ada akun/login/daftar minat/sinkronisasi, tanpa cookie pelacak, tanpa hotlink aset, kontak lewat kanal komunitas.
 - **404** berbahasa Indonesia dengan tautan ke beranda dan Fakturin.
 - Shell bersama di root layout: skip-link, ticker, header sticky (logo mintools, nav, CTA "Bikin invoice"), footer. Font lokal dimuat via `next/font/local`; tidak ada request eksternal (dibuktikan smoke test baseline).
+
+### Menambah tool atau kategori
+
+- **Tool baru:** tambahkan entri ke `CATALOG_TOOLS` di `src/features/tool-catalog/model/tools.ts`, isi `category` dengan id yang terdaftar di `TOOL_CATEGORIES`, lalu siapkan file/halaman fiturnya. Landing otomatis mengelompokkan tool ke kategorinya tanpa mengubah `LandingPage.tsx`.
+- **Kategori baru:** tambahkan `{ id, label, blurb }` ke `TOOL_CATEGORIES`; urutan array menentukan urutan grup, `label` jadi judul grup, `blurb` jadi deskripsi singkat. `ToolCategoryId` mengikuti registry secara otomatis, dan kategori kosong tidak dirender sampai ada tool yang memakainya.
 
 ## Tailwind CSS v4 + shadcn/ui
 
@@ -156,7 +161,7 @@ mintools-web/
         ui/InvoiceDocument.tsx + .css # UI entity-aware pratinjau A4 (CSS kustom)
         index.ts                      # public API entity
     features/
-      tool-catalog/                   # landing hub: model/tools.ts + ui/LandingPage.tsx + landing.css
+      tool-catalog/                   # landing hub: model/tools.ts (registry kategori + grouping) + ui/LandingPage.tsx + landing.css
       invoice-editor/
         model/                        # editor-reducer, draft-storage, print-invoice, use-invoice-editor
         ui/                           # InvoiceEditorPage (client container), InvoiceForm,
@@ -165,7 +170,7 @@ mintools-web/
         index.ts                      # public API: InvoiceEditorPage
       privacy-policy/
       invoice-sync/                   # api/{invoice-api,invoice-queries}.ts + model/query-keys.ts
-  tests/                              # Vitest: 5 berkas, 43 tes
+  tests/                              # Vitest: 6 berkas, 49 tes
   scripts/smoke.mjs                   # smoke browser opsional
 ```
 
@@ -227,7 +232,7 @@ Status setelah migrasi Tailwind v4 + shadcn/ui (1 Januari 2027):
 
 - `npm run lint` — bersih (0 error, 0 warning), termasuk boundaries dengan tipe `shadcn` baru.
 - `npm run typecheck` — bersih (`tsc --noEmit`, strict).
-- `npm test` — **5 berkas, 43 tes lulus**: 16 tes inti invoice (port 15 tes `fakturin/tests/core.test.cjs`; tes `escapeHTML` diganti uji validasi ID item karena React JSX meng-escape teks otomatis), 13 reducer editor, 5 penyimpanan/migrasi draf, 7 `apiFetch`, 2 judul cetak. Tes unit tidak bergantung pada markup sehingga tidak perlu diubah.
+- `npm test` — **6 berkas, 49 tes lulus**: 16 tes inti invoice (port 15 tes `fakturin/tests/core.test.cjs`; tes `escapeHTML` diganti uji validasi ID item karena React JSX meng-escape teks otomatis), 13 reducer editor, 5 penyimpanan/migrasi draf, 7 `apiFetch`, 2 judul cetak, 6 katalog alat (semua tool berkategori terdaftar, total tetap 3, grouping mengikuti urutan registry, kategori kosong dilewati). Tes unit tidak bergantung pada markup sehingga tidak perlu diubah.
 - `npm run build` — sukses (Next 16.5.3 Turbopack): `/`, `/_not-found`, `/icon.svg`, `/invoice`, `/privasi` ter-prerender statis.
 - `npm run smoke` — **belum diverifikasi ulang setelah migrasi di sandbox ini**: Edge headless gagal dijalankan karena sandbox memblokir pipe/mojo proses (`FATAL ... Access is denied (0x5)` / `spawn EPERM`), dan approval akses penuh tidak tersedia. Skrip 23 langkah tidak diubah; ID, name, dan hook class yang dipakai selector smoke (`a.btn`, `.site-nav .nav-link`, `#invoice-form`, `input[inputmode="decimal"]`, `.doc__*`, `.save-state`, `.toast`, `.mobile-actions`, `.legal__body section`, dll.) dipertahankan. Baseline sebelum migrasi tercatat 23 langkah lulus (artefak lama di `test-output/` di-gitignore). Pada mesin dengan Edge normal, jalankan `npm run build && npm run start -- -p 4310` lalu `npm run smoke`.
 

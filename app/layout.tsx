@@ -37,17 +37,17 @@ const jetbrainsMono = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: 'mintools — Toolbox rapi untuk freelancer Indonesia',
+    default: 'mintools — Alat bantu rapi di browser',
     template: '%s · mintools',
   },
   description:
-    'mintools mengumpulkan alat bantu rapi untuk freelancer Indonesia. Alat pertama: Fakturin Invoice—generator invoice gratis, tanpa daftar, data tetap di browser.',
+    'mintools mengumpulkan alat bantu rapi yang jalan di browser untuk siapa saja—pekerja lepas, usaha kecil, pelajar, tim, sampai kebutuhan harian. Alat pertama: Fakturin Invoice—generator invoice gratis, tanpa daftar, data tetap di browser.',
   applicationName: 'mintools',
-  keywords: ['invoice gratis', 'freelancer Indonesia', 'Fakturin', 'mintools', 'generator invoice'],
+  keywords: ['alat bantu online', 'alat bantu browser', 'alat bantu kerja', 'invoice gratis', 'Fakturin', 'mintools', 'generator invoice', 'tanpa daftar'],
   openGraph: {
-    title: 'mintools — Toolbox rapi untuk freelancer Indonesia',
+    title: 'mintools — Alat bantu rapi di browser',
     description:
-      'Fakturin Invoice sudah live: bikin invoice profesional, unduh PDF, tanpa daftar. Data tetap di browser.',
+      'Alat bantu rapi di browser untuk siapa saja. Fakturin Invoice sudah live: bikin invoice profesional, unduh PDF, tanpa daftar. Data tetap di browser.',
     type: 'website',
     locale: 'id_ID',
   },
